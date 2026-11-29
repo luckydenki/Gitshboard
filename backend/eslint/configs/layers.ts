@@ -20,4 +20,28 @@ export default defineConfig([
             ],
         },
     },
+    {
+        files: ["src/services/**/*.ts"],
+        languageOptions: { parser: tseslint.parser },
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        {
+                            group: [
+                                "express",
+                                "express-serve-static-core",
+                                "@types/express",
+                                "@types/express-serve-static-core",
+                            ],
+                            importNames: ["Request", "Response"],
+                            message:
+                                "Service에서 Express Request·Response 타입을 직접 사용하지 마세요.",
+                        },
+                    ],
+                },
+            ],
+        },
+    },
 ]);

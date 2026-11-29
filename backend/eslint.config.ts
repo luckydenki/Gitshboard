@@ -3,6 +3,8 @@ import js from "@eslint/js";
 import { Rules } from "./eslint/eslint.type";
 import naming from "./eslint/configs/naming";
 import layers from "./eslint/configs/layers";
+import syntax from "./eslint/configs/syntax";
+import files from "./eslint/configs/files";
 
 const rules: Rules = {
     "no-unused-vars": "warn",
@@ -21,4 +23,6 @@ export default defineConfig([
     },
     naming,
     layers,
+    syntax,
+    files,
 ]);
