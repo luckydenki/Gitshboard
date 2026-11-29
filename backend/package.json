@@ -11,7 +11,8 @@
         "codegen": "graphql-codegen --config codegen.ts",
         "dev": "nodemon --watch src --ext ts,tsx,json --exec ts-node src/app.ts",
         "dev-kill": "npx kill-port 3000",
-        "format": "prettier --write src"
+        "format": "prettier --write src",
+        "linter" : "npx eslint src"
     },
     "keywords": [],
     "author": "",
