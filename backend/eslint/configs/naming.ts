@@ -44,7 +44,6 @@ export default defineConfig([
     {
         files: ["src/client/**/*.client.ts"],
         rules: NamingRuleFactory("class", ["PascalCase"], {
-            prefix: ["Github"],
             suffix: ["Client"],
         }),
     },
