@@ -330,7 +330,10 @@ export type TypeScriptESLintRules =
     | "@typescript-eslint/unbound-method"
     | "@typescript-eslint/unified-signatures"
     | "@typescript-eslint/use-unknown-in-catch-callback-variable";
-export type Rules = Partial<Record<ESLintBaseRules | TypeScriptESLintRules, Linter.RuleEntry>>;
+export type ProjectESLintRules = "project/naming-convention";
+export type Rules = Partial<
+    Record<ESLintBaseRules | TypeScriptESLintRules | ProjectESLintRules, Linter.RuleEntry>
+>;
 
 /** naming-convention이 지원하는 개별 및 그룹 selector입니다. */
 export type NamingConventionSelector =
