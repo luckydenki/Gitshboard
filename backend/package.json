@@ -12,7 +12,7 @@
         "dev": "nodemon --watch src --ext ts,tsx,json --exec ts-node src/app.ts",
         "dev-kill": "npx kill-port 3000",
         "format": "prettier --write src",
-        "linter" : "npx eslint src"
+        "linter": "npx eslint src"
     },
     "keywords": [],
     "author": "",
@@ -31,7 +31,8 @@
         "jsonwebtoken": "^9.0.3",
         "nodemon": "^3.1.14",
         "redis": "^6.2.0",
-        "rss-parser": "^3.13.0"
+        "rss-parser": "^3.13.0",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
