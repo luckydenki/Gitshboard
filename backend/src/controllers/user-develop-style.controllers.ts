@@ -3,7 +3,8 @@ import type { CommonResponse, CommonErrorResponse } from "../types/middlewares/c
 import type { UserDevelopStyle } from "../types/response/user-develop-style";
 import UserDevelopStyleServices from "../services/user-develop-style.services";
 import CommonError from "../utils/common-error";
-export default class UserDevelopStyleControllers {
+
+export default class UserDevelopStyleController {
     private services = new UserDevelopStyleServices();
     public getOverview = async (req: Request, res: Response) => {
         const { login } = req.params;

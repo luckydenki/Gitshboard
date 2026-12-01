@@ -13,7 +13,7 @@ import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import CommonError from "../utils/common-error";
 
-class RepoControllers {
+class RepoController {
     public readmes = async (req: AuthRequest, res: Response) => {
         const { owner, repo } = req.params;
         res.set("Cache-Control", "private, no-store");
@@ -185,5 +185,5 @@ class RepoControllers {
     };
 }
 
-const repoController = new RepoControllers();
+const repoController = new RepoController();
 export default repoController;

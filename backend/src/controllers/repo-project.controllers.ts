@@ -4,8 +4,10 @@ import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import CommonError from "../utils/common-error";
 
-class RepoProjectControllers {
-    private handle<T>(load: (request: { owner: unknown; repo: unknown; token?: string }) => Promise<T>) {
+class RepoProjectController {
+    private handle<T>(
+        load: (request: { owner: unknown; repo: unknown; token?: string }) => Promise<T>,
+    ) {
         return async (req: AuthRequest, res: Response) => {
             const { owner, repo } = req.params;
             res.set("Cache-Control", "private, no-store");
@@ -14,9 +16,10 @@ class RepoProjectControllers {
                 const commonResponse: CommonResponse<T> = { success: true, status: 200, data };
                 res.json(commonResponse);
             } catch (error) {
-                const errorResponse: CommonErrorResponse = error instanceof CommonError
-                    ? error
-                    : CommonError.create500Error("프로젝트 현황을 불러오지 못했습니다.");
+                const errorResponse: CommonErrorResponse =
+                    error instanceof CommonError
+                        ? error
+                        : CommonError.create500Error("프로젝트 현황을 불러오지 못했습니다.");
                 res.status(errorResponse.status).json(errorResponse);
             }
         };
@@ -30,4 +33,4 @@ class RepoProjectControllers {
     public deployments = this.handle((request) => service.getDeployments(request));
 }
 
-export default new RepoProjectControllers();
+export default new RepoProjectController();

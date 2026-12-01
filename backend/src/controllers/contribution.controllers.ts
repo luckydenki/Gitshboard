@@ -21,13 +21,11 @@ class ContributionController {
                 !Number.isFinite(Date.parse(to)) ||
                 Date.parse(from) > Date.parse(to)
             ) {
-                return res
-                    .status(400)
-                    .json({
-                        status: 400,
-                        title: "Bad Request",
-                        detail: "유효한 사용자 이름과 ISO 8601 날짜 범위가 필요합니다.",
-                    });
+                return res.status(400).json({
+                    status: 400,
+                    title: "Bad Request",
+                    detail: "유효한 사용자 이름과 ISO 8601 날짜 범위가 필요합니다.",
+                });
             }
 
             const data = await contributionService.getCommitActivity(

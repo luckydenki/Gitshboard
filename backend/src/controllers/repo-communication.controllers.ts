@@ -3,7 +3,7 @@ import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import RepoCommunicationServices from "../services/repo-communication.services";
 import CommonError from "../utils/common-error";
-class RepoCommunicationControllers {
+class RepoCommunicationController {
     public get = async (req: AuthRequest, res: Response) => {
         const { owner, repo, endpoint } = req.params;
         res.set("Cache-Control", "private, no-store");
@@ -67,4 +67,4 @@ class RepoCommunicationControllers {
         }
     };
 }
-export default new RepoCommunicationControllers();
+export default new RepoCommunicationController();

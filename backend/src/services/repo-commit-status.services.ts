@@ -31,7 +31,7 @@ export type Snapshot = {
 };
 
 /** 기본 브랜치의 커밋 현황을 API 응답 데이터로 집계합니다. */
-class RepoCommitStatusServices {
+class RepoCommitStatusService {
     private parse(input: Request) {
         const timezone = input.timezone === undefined ? "Asia/Seoul" : input.timezone;
         const location = RepoUtils.parseActivityLocation(input.owner, input.repo, timezone);
@@ -372,4 +372,4 @@ class RepoCommitStatusServices {
     }
 }
 
-export default new RepoCommitStatusServices();
+export default new RepoCommitStatusService();

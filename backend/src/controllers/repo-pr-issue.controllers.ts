@@ -5,7 +5,7 @@ import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/c
 import CommonError from "../utils/common-error";
 import RepoUtils from "../utils/routes/repo.utils";
 
-class RepoPrIssueControllers {
+class RepoPrIssueController {
     public getIssues = (req: AuthRequest, res: Response) => this.respond(req, res, "issues");
     public getPullRequests = (req: AuthRequest, res: Response) =>
         this.respond(req, res, "pullRequests");
@@ -70,4 +70,4 @@ class RepoPrIssueControllers {
     }
 }
 
-export default new RepoPrIssueControllers();
+export default new RepoPrIssueController();

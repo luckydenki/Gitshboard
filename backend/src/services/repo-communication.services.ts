@@ -13,7 +13,7 @@ import {
     recentContributorStats,
 } from "../utils/repo-communication";
 import CommonError from "../utils/common-error";
-export default class RepoCommunicationServices {
+export default class RepoCommunicationService {
     private client: GithubRepoCommunicationClient;
     private asOf = new Date().toISOString();
     private deadline = Date.now() + 40000;

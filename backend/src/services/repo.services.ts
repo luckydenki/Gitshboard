@@ -29,7 +29,7 @@ const createRedisKey = (githubUsername: string, dataType: string) => {
     return `gitshboard:stats:${githubUsername}:${dataType}`;
 };
 
-class RepoServices {
+class RepoService {
     private getReadmeLocation(owner: unknown, repo: unknown) {
         if (
             typeof owner !== "string" ||
@@ -598,5 +598,5 @@ class RepoServices {
     };
 }
 
-const repoService = new RepoServices();
+const repoService = new RepoService();
 export default repoService;

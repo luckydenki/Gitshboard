@@ -36,11 +36,11 @@ export default defineConfig([
     },
     {
         files: ["src/controllers/**/*.controllers.ts"],
-        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Controllers"] }),
+        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Controller"] }),
     },
     {
         files: ["src/services/**/*.services.ts"],
-        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Services"] }),
+        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Service"] }),
     },
     {
         files: ["src/client/**/*.client.ts"],

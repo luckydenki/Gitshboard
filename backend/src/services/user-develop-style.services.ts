@@ -8,7 +8,7 @@ import UserDevelopStyleProcess from "../processor/user-develop-style.processor";
 import GithubUserDevelopStyleClient from "../client/user-develop-style.client";
 import CommonError from "../utils/common-error";
 
-export default class UserDevelopStyleServices {
+export default class UserDevelopStyleService {
     public async getOverview(
         login: unknown,
         timezone: unknown,

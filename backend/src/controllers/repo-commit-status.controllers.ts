@@ -9,7 +9,7 @@ import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/c
 import CommonError from "../utils/common-error";
 
 /** 저장소 커밋 현황의 요청과 응답을 처리합니다. */
-class RepoCommitStatusControllers {
+class RepoCommitStatusController {
     public getOverview = async (req: AuthRequest, res: Response) => {
         const { owner, repo } = req.params;
         const { timezone } = req.query;
@@ -64,4 +64,4 @@ class RepoCommitStatusControllers {
     };
 }
 
-export default new RepoCommitStatusControllers();
+export default new RepoCommitStatusController();

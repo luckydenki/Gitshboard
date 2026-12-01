@@ -1,12 +1,15 @@
 import githubDeploymentsClient from "../client/repo-project-deployments.client";
 import type { GetRepoProjectDeploymentsData } from "../types/controllers/repo-project";
-import RepoProjectDeploymentsProcessor, { type Deployment, type Status } from "../processor/repo-project-deployments.processor";
+import RepoProjectDeploymentsProcessor, {
+    type Deployment,
+    type Status,
+} from "../processor/repo-project-deployments.processor";
 import CommonError from "../utils/common-error";
 
 const MAX_DEPLOYMENT_PAGES = 10;
 const MAX_CONTINUATION_PAGES = 3;
 
-class RepoProjectDeploymentsServices {
+class RepoProjectDeploymentsService {
     public async getDeployments(
         owner: string,
         repo: string,
@@ -17,12 +20,18 @@ class RepoProjectDeploymentsServices {
         let after: string | null = null;
         let partial = false;
         for (let page = 0; page < MAX_DEPLOYMENT_PAGES; page++) {
-            const { repository } = await githubDeploymentsClient.getDeployments({ owner, name: repo, after }, token);
+            const { repository } = await githubDeploymentsClient.getDeployments(
+                { owner, name: repo, after },
+                token,
+            );
             if (!repository || (!token && repository.visibility !== "PUBLIC")) {
                 throw CommonError.create404Error("저장소를 찾을 수 없습니다.");
             }
 
-            const selected = RepoProjectDeploymentsProcessor.selectDeployments(repository.deployments.nodes, asOf);
+            const selected = RepoProjectDeploymentsProcessor.selectDeployments(
+                repository.deployments.nodes,
+                asOf,
+            );
             for (const item of selected.selected) deployments.set(item.id, item);
             partial = partial || selected.partial;
 
@@ -58,12 +67,14 @@ class RepoProjectDeploymentsServices {
 
             const { hasNextPage, endCursor } = connection.pageInfo;
             if (!hasNextPage) return [...statuses.values()];
-            if (!endCursor || requestedCursors.has(endCursor) || page === MAX_CONTINUATION_PAGES) return null;
+            if (!endCursor || requestedCursors.has(endCursor) || page === MAX_CONTINUATION_PAGES)
+                return null;
             requestedCursors.add(endCursor);
 
             try {
                 const { node } = await githubDeploymentsClient.getDeploymentStatuses(
-                    { id: deployment.id, after: endCursor }, token,
+                    { id: deployment.id, after: endCursor },
+                    token,
                 );
                 connection = node && "statuses" in node ? node.statuses : null;
             } catch {
@@ -74,4 +85,4 @@ class RepoProjectDeploymentsServices {
     }
 }
 
-export default new RepoProjectDeploymentsServices();
+export default new RepoProjectDeploymentsService();

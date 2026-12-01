@@ -18,7 +18,7 @@ import {
     summarizePullOverview,
 } from "../processor/repo-pr-issue.processor";
 
-export default class RepoPrIssueServices {
+export default class RepoPrIssueService {
     private readonly client: GithubRepoPrIssueClient;
     private readonly basis: DashboardPeriod;
     private readonly deadline = Date.now() + repoPrIssueCollectionLimitMs;
