@@ -12,7 +12,9 @@
         "dev": "nodemon --watch src --ext ts,tsx,json --exec ts-node src/app.ts",
         "dev-kill": "npx kill-port 3000",
         "format": "prettier --write src",
-        "linter": "npx eslint src"
+        "linter": "npx eslint src",
+        "linter:fix" : "npx eslint src --fix",
+        "linter:fix-dry" : "npx eslint src --fix-dry-run --format json"
     },
     "keywords": [],
     "author": "",
