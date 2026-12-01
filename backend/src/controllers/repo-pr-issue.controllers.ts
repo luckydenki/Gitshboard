@@ -3,7 +3,11 @@ import RepoPrIssueServices from "../services/repo-pr-issue.services";
 import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import CommonError from "../utils/common-error";
-import RepoUtils from "../utils/routes/repo.utils";
+import {
+    repoPrIssueParamsSchema,
+    repoPrIssueQuerySchema,
+    repoPrIssueTimezoneSchema,
+} from "../schema/zod/repo-pr-issue";
 
 class RepoPrIssueController {
     public getIssues = (req: AuthRequest, res: Response) => this.respond(req, res, "issues");
@@ -11,25 +15,18 @@ class RepoPrIssueController {
         this.respond(req, res, "pullRequests");
 
     private async respond(req: AuthRequest, res: Response, endpoint: "issues" | "pullRequests") {
-        const { owner, repo } = req.params;
-        const { timezone = "Asia/Seoul" } = req.query;
         res.set("Cache-Control", "private, no-store");
         try {
-            const location = RepoUtils.parseActivityLocation(owner, repo, timezone);
-            if (
-                Object.keys(req.query).some((key) => key !== "timezone") ||
-                !location ||
-                [".", ".."].includes(location.repo) ||
-                location.owner.length > 39 ||
-                location.repo.length > 100
-            ) {
+            const paramsResult = repoPrIssueParamsSchema.safeParse(req.params);
+            const queryResult = repoPrIssueQuerySchema.safeParse(req.query);
+            if (!paramsResult.success || !queryResult.success) {
                 throw CommonError.create400Error("저장소 주소 또는 집계 시간대가 잘못됐습니다.");
             }
-            try {
-                new Intl.DateTimeFormat("ko", { timeZone: location.timezone });
-            } catch {
+            const timezoneResult = repoPrIssueTimezoneSchema.safeParse(queryResult.data.timezone);
+            if (!timezoneResult.success) {
                 throw CommonError.create400Error("유효한 IANA 시간대를 입력해 주세요.");
             }
+            const location = { ...paramsResult.data, timezone: timezoneResult.data };
             const accessToken = req.user?.githubAccessToken ?? process.env.PUBLIC_API_TOKEN;
             const service = new RepoPrIssueServices(
                 location.owner,
