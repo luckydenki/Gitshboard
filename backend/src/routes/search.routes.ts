@@ -12,6 +12,8 @@ import type {
 import type { GetSearchDto } from "../types/response/search";
 import type { GetSearchUsersDto } from "../types/response/search-users";
 import type { GetSearchReposDto } from "../types/response/search-repos";
+import z, { number } from "zod";
+import { searchQuerySchema } from "../schema/zod/search";
 
 const search_router = Router();
 const octokit = new Octokit();
@@ -39,26 +41,22 @@ search_router.get("/health", (req, res) => {
  */
 search_router.get("/", async (req, res) => {
     try {
-        const { q, page = "1", per_page = "12" } = req.query;
-        if (typeof q !== "string" || !q.trim()) {
-            throw CommonError.create400Error("검색어를 입력해 주세요.");
+        const result = searchQuerySchema.safeParse(req.query);
+
+        if (!result.success) {
+            const errorMessages = {
+                q: "검색어를 입력해 주세요.",
+                page: "페이지 번호는 1 이상의 정수여야 합니다.",
+                per_page: "페이지당 결과 수는 1부터 100까지의 정수여야 합니다.",
+            };
+
+            const issue = result.error.issues[0];
+            const field = issue.path[0] as keyof typeof errorMessages;
+
+            throw CommonError.create400Error(errorMessages[field] ?? "잘못된 검색 요청입니다.");
         }
-        if (
-            typeof page !== "string" ||
-            !/^\d+$/.test(page) ||
-            !Number.isSafeInteger(Number(page)) ||
-            Number(page) < 1
-        ) {
-            throw CommonError.create400Error("페이지 번호는 1 이상의 정수여야 합니다.");
-        }
-        if (
-            typeof per_page !== "string" ||
-            !/^\d+$/.test(per_page) ||
-            Number(per_page) < 1 ||
-            Number(per_page) > 100
-        ) {
-            throw CommonError.create400Error("페이지당 결과 수는 1부터 100까지의 정수여야 합니다.");
-        }
+
+        const { q, page, per_page } = result.data;
 
         const { data: response } = await octokit.rest.search.users({
             q,
