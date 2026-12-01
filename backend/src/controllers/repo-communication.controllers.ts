@@ -1,26 +1,48 @@
 import type { Response } from "express";
+import { z } from "zod";
 import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import RepoCommunicationServices from "../services/repo-communication.services";
 import CommonError from "../utils/common-error";
+
+const repoCommunicationParamsSchema = z.object({
+    owner: z
+        .string()
+        .regex(/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i)
+        .refine((value) => !value.includes("--")),
+    repo: z
+        .string()
+        .regex(/^[a-z0-9_.-]{1,100}$/i)
+        .refine((value) => ![".", ".."].includes(value)),
+    endpoint: z.string(),
+});
+
+const repoCommunicationEndpointSchema = z.enum([
+    "contributors",
+    "onboarding",
+    "discussions",
+    "releases",
+]);
+
+const repoCommunicationQuerySchema = z.object({}).strict();
+
 class RepoCommunicationController {
     public get = async (req: AuthRequest, res: Response) => {
-        const { owner, repo, endpoint } = req.params;
         res.set("Cache-Control", "private, no-store");
         try {
-            if (
-                typeof owner !== "string" ||
-                typeof repo !== "string" ||
-                typeof endpoint !== "string" ||
-                !/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(owner) ||
-                owner.includes("--") ||
-                !/^[a-z0-9_.-]{1,100}$/i.test(repo) ||
-                [".", ".."].includes(repo) ||
-                Object.keys(req.query).length
-            )
+            const paramsResult = repoCommunicationParamsSchema.safeParse(req.params);
+            const queryResult = repoCommunicationQuerySchema.safeParse(req.query);
+            if (!paramsResult.success || !queryResult.success)
                 throw CommonError.create400Error("저장소 주소 또는 쿼리가 잘못됐습니다.");
-            if (!["contributors", "onboarding", "discussions", "releases"].includes(endpoint))
+
+            const endpointResult = repoCommunicationEndpointSchema.safeParse(
+                paramsResult.data.endpoint,
+            );
+            if (!endpointResult.success)
                 throw CommonError.create404Error("조회 항목을 찾을 수 없습니다.");
+
+            const { owner, repo } = paramsResult.data;
+            const endpoint = endpointResult.data;
             const token = req.user?.githubAccessToken ?? process.env.PUBLIC_API_TOKEN;
             const data = await new RepoCommunicationServices(
                 owner,
