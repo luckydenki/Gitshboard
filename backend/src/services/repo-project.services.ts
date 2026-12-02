@@ -9,7 +9,7 @@ import type {
 import type { GithubGQLGetRepoProjectBranchesQuery } from "../types/github/graphql/operations.generated";
 import CommonError from "../utils/common-error";
 
-type ProjectRequest = { owner: unknown; repo: unknown; token?: string };
+type ProjectRequest = { owner: string; repo: string; token?: string };
 
 const healthNames = ["README", "LICENSE", "CONTRIBUTING", "CODE_OF_CONDUCT", "SECURITY"];
 const knownTools = new Map([
@@ -31,14 +31,6 @@ const knownTools = new Map([
 
 class RepoProjectService {
     private location({ owner, repo, token }: ProjectRequest) {
-        if (
-            typeof owner !== "string" ||
-            !/^[\w-]+$/.test(owner) ||
-            typeof repo !== "string" ||
-            !/^[\w.-]+$/.test(repo)
-        ) {
-            throw CommonError.create400Error("저장소 소유자와 이름을 확인해 주세요.");
-        }
         return { owner, name: repo, token: token || undefined };
     }
 

@@ -10,14 +10,13 @@ import type {
     GetRepoCommitStatusRecordsData,
 } from "../types/controllers/repo-commit-status";
 import CommonError from "../utils/common-error";
-import RepoUtils from "../utils/routes/repo.utils";
 
 const MAX_PAGES = 50;
 type Request = {
-    owner: unknown;
-    repo: unknown;
-    timezone?: unknown;
-    scope?: unknown;
+    owner: string;
+    repo: string;
+    timezone: string;
+    scope?: "rolling_year" | "all";
     token?: string;
 };
 export type Snapshot = {
@@ -32,19 +31,6 @@ export type Snapshot = {
 
 /** 기본 브랜치의 커밋 현황을 API 응답 데이터로 집계합니다. */
 class RepoCommitStatusService {
-    private parse(input: Request) {
-        const timezone = input.timezone === undefined ? "Asia/Seoul" : input.timezone;
-        const location = RepoUtils.parseActivityLocation(input.owner, input.repo, timezone);
-        if (!location)
-            throw CommonError.create400Error("저장소 주소 또는 시간대가 잘못되었습니다.");
-        try {
-            new Intl.DateTimeFormat("en-US", { timeZone: location.timezone });
-        } catch {
-            throw CommonError.create400Error("유효한 IANA 시간대를 입력해 주세요.");
-        }
-        return location;
-    }
-
     private metric<T>(value: T, complete: boolean): CommitStatusMetric<T> {
         return complete
             ? { status: "complete", value }
@@ -64,7 +50,6 @@ class RepoCommitStatusService {
         timezone: string,
         log: string,
     ): Promise<Snapshot> {
-        const location = this.parse(input);
         const commits: CommitStatusCommit[] = [];
         let after: string | null = null;
         let branch: string | null = null;
@@ -75,8 +60,8 @@ class RepoCommitStatusService {
         const start = performance.now();
 
         const params = {
-            owner: location.owner,
-            name: location.repo,
+            owner: input.owner,
+            name: input.repo,
             asOf,
             until,
             since,
@@ -96,7 +81,7 @@ class RepoCommitStatusService {
 
     /** 최근 완료된 1년의 그래프와 기간 비교를 반환합니다. */
     public async getOverview(input: Request): Promise<GetRepoCommitStatusOverviewData> {
-        const { timezone } = this.parse(input);
+        const { timezone } = input;
         const asOf = new Date().toISOString();
         const today = RepoCommitStatusProcessor.localParts(asOf, timezone).date;
         const rollingYear = RepoCommitStatusProcessor.yearPeriod(today, timezone);
@@ -242,12 +227,10 @@ class RepoCommitStatusService {
     }
 
     /** 최근 완료된 1년 또는 명시적 전체 기간의 전적을 반환합니다. */
-    public async getRecords(input: Request): Promise<GetRepoCommitStatusRecordsData> {
-        const { timezone } = this.parse(input);
-        if (input.scope !== undefined && input.scope !== "rolling_year" && input.scope !== "all") {
-            throw CommonError.create400Error("전적 범위는 rolling_year 또는 all이어야 합니다.");
-        }
-        const scope = input.scope === "all" ? "all" : "rolling_year";
+    public async getRecords(
+        input: Request & { scope: "rolling_year" | "all" },
+    ): Promise<GetRepoCommitStatusRecordsData> {
+        const { timezone, scope } = input;
         const asOf = new Date().toISOString();
         const today = RepoCommitStatusProcessor.localParts(asOf, timezone).date;
         const period =

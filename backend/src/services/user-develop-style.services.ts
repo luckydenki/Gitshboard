@@ -6,36 +6,9 @@ import type {
 } from "../types/github/rest/user-develop-style";
 import UserDevelopStyleProcess from "../processor/user-develop-style.processor";
 import GithubUserDevelopStyleClient from "../client/user-develop-style.client";
-import CommonError from "../utils/common-error";
 
 export default class UserDevelopStyleService {
-    public async getOverview(
-        login: unknown,
-        timezone: unknown,
-        queryKeys: string[],
-    ): Promise<UserDevelopStyle> {
-        if (
-            typeof login !== "string" ||
-            !/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(login) ||
-            login.includes("--") ||
-            typeof timezone !== "string" ||
-            queryKeys.some((key) => key !== "timezone")
-        ) {
-            throw new CommonError({
-                status: 400,
-                type: "Validation",
-                title: "사용자명 또는 시간대가 올바르지 않습니다.",
-            });
-        }
-        try {
-            new Intl.DateTimeFormat("en", { timeZone: timezone });
-        } catch {
-            throw new CommonError({
-                status: 400,
-                type: "Validation",
-                title: "지원하지 않는 시간대입니다.",
-            });
-        }
+    public async getOverview(login: string, timezone: string): Promise<UserDevelopStyle> {
         const client = new GithubUserDevelopStyleClient();
         const repositories_response = await client.listRepositories(login);
         const repositories: GithubRestReposListForUserResponse = repositories_response

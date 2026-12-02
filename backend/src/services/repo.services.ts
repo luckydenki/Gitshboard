@@ -30,20 +30,6 @@ const createRedisKey = (githubUsername: string, dataType: string) => {
 };
 
 class RepoService {
-    private getReadmeLocation(owner: unknown, repo: unknown) {
-        if (
-            typeof owner !== "string" ||
-            !/^[\w-]{1,39}$/.test(owner) ||
-            typeof repo !== "string" ||
-            !/^[\w.-]{1,100}$/.test(repo) ||
-            repo === "." ||
-            repo === ".."
-        ) {
-            throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
-        }
-        return { owner, repo };
-    }
-
     private async getReadmeTree(
         owner: string,
         repo: string,
@@ -104,21 +90,19 @@ class RepoService {
     }
 
     public getReadmes = async (
-        owner: unknown,
-        repo: unknown,
+        owner: string,
+        repo: string,
         token?: string,
     ): Promise<GetRepoReadmesData> => {
-        const location = this.getReadmeLocation(owner, repo);
-        return this.getReadmeTree(location.owner, location.repo, token);
+        return this.getReadmeTree(owner, repo, token);
     };
 
     public getReadmeContent = async (
-        owner: unknown,
-        repo: unknown,
+        owner: string,
+        repo: string,
         path: unknown,
         token?: string,
     ): Promise<GetRepoReadmeContentData> => {
-        const location = this.getReadmeLocation(owner, repo);
         if (
             typeof path !== "string" ||
             path.length > 4096 ||
@@ -128,18 +112,14 @@ class RepoService {
         ) {
             throw CommonError.create400Error("README 파일 경로가 올바르지 않습니다.");
         }
-        const { defaultBranch, documents } = await this.getReadmeTree(
-            location.owner,
-            location.repo,
-            token,
-        );
+        const { defaultBranch, documents } = await this.getReadmeTree(owner, repo, token);
         const document = documents.find((item) => item.path === path);
         if (!document || !defaultBranch)
             throw CommonError.create404Error("README 파일을 찾을 수 없습니다.");
         try {
             const response = await githubRepoAPIClient.getReadmeBlob(
-                location.owner,
-                location.repo,
+                owner,
+                repo,
                 document.sha,
                 token,
             );
@@ -155,7 +135,7 @@ class RepoService {
                     detail: "README 파일을 표시할 수 없습니다.",
                 });
             const markdown = Buffer.from(response.content, "base64").toString("utf8");
-            const htmlUrl = `https://github.com/${location.owner}/${location.repo}/blob/${encodeURIComponent(defaultBranch)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+            const htmlUrl = `https://github.com/${owner}/${repo}/blob/${encodeURIComponent(defaultBranch)}/${path.split("/").map(encodeURIComponent).join("/")}`;
             return { path, markdown, htmlUrl, defaultBranch };
         } catch (error) {
             if (error instanceof CommonError) throw error;
@@ -182,19 +162,10 @@ class RepoService {
         repo,
         token,
     }: {
-        owner: unknown;
-        repo: unknown;
+        owner: string;
+        repo: string;
         token?: string;
     }): Promise<GetRepoProfileData> => {
-        if (
-            typeof owner !== "string" ||
-            typeof repo !== "string" ||
-            !owner.trim() ||
-            !repo.trim()
-        ) {
-            throw CommonError.create400Error("저장소 소유자와 이름이 필요합니다.");
-        }
-
         const { repository } = await githubRepoAPIClient.getProfile({ owner, name: repo }, token);
         if (!repository || (!token && repository.visibility !== "PUBLIC")) {
             throw CommonError.create404Error("저장소를 찾을 수 없습니다.");
@@ -215,15 +186,19 @@ class RepoService {
     }: {
         source: "commits" | "pull-requests-issues";
         branch?: unknown;
-        owner: unknown;
-        repo: unknown;
+        owner: string;
+        repo: string;
         timezone?: unknown;
         limit?: unknown;
         cursor?: unknown;
         token?: string;
     }): Promise<GetRepoActivityData> => {
-        const location = RepoUtils.parseActivityLocation(owner, repo, timezone);
-        if (!location || typeof limit !== "string" || !/^(?:[1-9]|1\d|20)$/.test(limit)) {
+        if (
+            typeof timezone !== "string" ||
+            timezone.length > 100 ||
+            typeof limit !== "string" ||
+            !/^(?:[1-9]|1\d|20)$/.test(limit)
+        ) {
             throw CommonError.create400Error(
                 "저장소 주소, 시간대 또는 페이지 크기를 확인해 주세요.",
             );
@@ -231,9 +206,9 @@ class RepoService {
 
         const selectedBranch = source === "commits" ? this.parseBranch(branch) : undefined;
         const scope = JSON.stringify([
-            location.owner.toLowerCase(),
-            location.repo.toLowerCase(),
-            location.timezone,
+            owner.toLowerCase(),
+            repo.toLowerCase(),
+            timezone,
             source,
             selectedBranch,
             "latest",
@@ -248,9 +223,9 @@ class RepoService {
         const githubAccessToken = token || undefined;
         const { events, counts, window, truncatedSources, canonicalOwner, canonicalRepo } =
             await this.scanActivity(
-                location.owner,
-                location.repo,
-                location.timezone,
+                owner,
+                repo,
+                timezone,
                 githubAccessToken,
                 asOf,
                 source,
@@ -309,23 +284,21 @@ class RepoService {
         cursor,
         token,
     }: {
-        owner: unknown;
-        repo: unknown;
+        owner: string;
+        repo: string;
         cursor?: unknown;
         token?: string;
     }): Promise<GetRepoActivityBranchesData> => {
-        const location = RepoUtils.parseActivityLocation(owner, repo, "UTC");
         if (
-            !location ||
-            (cursor !== undefined &&
-                (typeof cursor !== "string" || cursor.length === 0 || cursor.length > 4096))
+            cursor !== undefined &&
+            (typeof cursor !== "string" || cursor.length === 0 || cursor.length > 4096)
         ) {
             throw CommonError.create400Error("저장소 주소 또는 브랜치 커서를 확인해 주세요.");
         }
         const { repository } = await githubRepoAPIClient.getActivityBranches(
             {
-                owner: location.owner,
-                name: location.repo,
+                owner: owner,
+                name: repo,
                 after: cursor,
             },
             token || undefined,
@@ -350,22 +323,22 @@ class RepoService {
         token,
         branch,
     }: {
-        owner: unknown;
-        repo: unknown;
+        owner: string;
+        repo: string;
         timezone?: unknown;
         token?: string;
         branch?: unknown;
     }): Promise<GetRepoActivitySummaryData> => {
-        const location = RepoUtils.parseActivityLocation(owner, repo, timezone);
-        if (!location) throw CommonError.create400Error("저장소 주소 또는 시간대를 확인해 주세요.");
+        if (typeof timezone !== "string" || timezone.length > 100)
+            throw CommonError.create400Error("저장소 주소 또는 시간대를 확인해 주세요.");
 
         const asOf = new Date().toISOString();
         const selectedBranch = this.parseBranch(branch);
         const { events, counts, window, dates, dateKey, truncatedSources, branchName } =
             await this.scanActivity(
-                location.owner,
-                location.repo,
-                location.timezone,
+                owner,
+                repo,
+                timezone,
                 token || undefined,
                 asOf,
                 "summary",

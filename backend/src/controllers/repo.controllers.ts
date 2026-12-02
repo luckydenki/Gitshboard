@@ -1,3 +1,4 @@
+import { repoParamsSchema } from "../schema/zod/repo";
 import type { Response } from "express";
 import repoService from "../services/repo.services";
 import type {
@@ -15,9 +16,13 @@ import CommonError from "../utils/common-error";
 
 class RepoController {
     public readmes = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
         res.set("Cache-Control", "private, no-store");
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
+            }
+            const { owner, repo } = paramsResult.data;
             const data = await repoService.getReadmes(owner, repo, req.user?.githubAccessToken);
             const commonResponse: CommonResponse<GetRepoReadmesData> = {
                 success: true,
@@ -35,10 +40,14 @@ class RepoController {
     };
 
     public readmeContent = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
         const { path } = req.query;
         res.set("Cache-Control", "private, no-store");
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
+            }
+            const { owner, repo } = paramsResult.data;
             const data = await repoService.getReadmeContent(
                 owner,
                 repo,
@@ -64,10 +73,14 @@ class RepoController {
     };
 
     public profile = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
         res.set("Cache-Control", "private, no-store");
 
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
+            }
+            const { owner, repo } = paramsResult.data;
             const data = await repoService.getProfile({
                 owner,
                 repo,
@@ -99,11 +112,15 @@ class RepoController {
         res: Response,
         source: "commits" | "pull-requests-issues",
     ) {
-        const { owner, repo } = req.params;
         const { timezone, limit, cursor, branch } = req.query;
         res.set("Cache-Control", "private, no-store");
 
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
+            }
+            const { owner, repo } = paramsResult.data;
             const data = await repoService.getActivity({
                 owner,
                 repo,
@@ -130,11 +147,15 @@ class RepoController {
     }
 
     public activityBranches = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
         const { cursor } = req.query;
         res.set("Cache-Control", "private, no-store");
 
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
+            }
+            const { owner, repo } = paramsResult.data;
             const data = await repoService.getActivityBranches({
                 owner,
                 repo,
@@ -157,11 +178,15 @@ class RepoController {
     };
 
     public activitySummary = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
         const { timezone, branch } = req.query;
         res.set("Cache-Control", "private, no-store");
 
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 소유자 또는 이름이 올바르지 않습니다.");
+            }
+            const { owner, repo } = paramsResult.data;
             const data = await repoService.getActivitySummary({
                 owner,
                 repo,
