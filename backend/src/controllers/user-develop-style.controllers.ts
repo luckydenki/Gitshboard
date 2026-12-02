@@ -3,14 +3,38 @@ import type { CommonResponse, CommonErrorResponse } from "../types/middlewares/c
 import type { UserDevelopStyle } from "../types/response/user-develop-style";
 import UserDevelopStyleServices from "../services/user-develop-style.services";
 import CommonError from "../utils/common-error";
+import {
+    userDevelopStyleParamsSchema,
+    userDevelopStyleQuerySchema,
+    userDevelopStyleTimezoneSchema,
+} from "../schema/zod/user-develop-style";
 
 export default class UserDevelopStyleController {
     private services = new UserDevelopStyleServices();
     public getOverview = async (req: Request, res: Response) => {
-        const { login } = req.params;
-        const { timezone = "Asia/Seoul" } = req.query;
         try {
-            const data = await this.services.getOverview(login, timezone, Object.keys(req.query));
+            const paramsResult = userDevelopStyleParamsSchema.safeParse(req.params);
+            const queryResult = userDevelopStyleQuerySchema.safeParse(req.query);
+            if (!paramsResult.success || !queryResult.success) {
+                throw new CommonError({
+                    status: 400,
+                    type: "Validation",
+                    title: "사용자명 또는 시간대가 올바르지 않습니다.",
+                });
+            }
+            const timezoneResult = userDevelopStyleTimezoneSchema.safeParse(
+                queryResult.data.timezone,
+            );
+            if (!timezoneResult.success) {
+                throw new CommonError({
+                    status: 400,
+                    type: "Validation",
+                    title: "지원하지 않는 시간대입니다.",
+                });
+            }
+            const { login } = paramsResult.data;
+            const timezone = timezoneResult.data;
+            const data = await this.services.getOverview(login, timezone);
             const commonResponse: CommonResponse<UserDevelopStyle> = {
                 status: 200,
                 success: true,
