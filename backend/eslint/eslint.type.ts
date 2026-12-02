@@ -330,7 +330,13 @@ export type TypeScriptESLintRules =
     | "@typescript-eslint/unbound-method"
     | "@typescript-eslint/unified-signatures"
     | "@typescript-eslint/use-unknown-in-catch-callback-variable";
-export type ProjectESLintRules = "project/naming-convention" | "project/require-default-class";
+export type ProjectESLintRules =
+    | "project/naming-convention"
+    | "project/require-default-class"
+    | "project/graphql-operation-name"
+    | "project/require-graphql-comment"
+    | "project/require-route-jsdoc"
+    | "project/require-common-error-response";
 export type Rules = Partial<
     Record<ESLintBaseRules | TypeScriptESLintRules | ProjectESLintRules, Linter.RuleEntry>
 >;
