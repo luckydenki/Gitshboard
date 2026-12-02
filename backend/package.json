@@ -13,8 +13,8 @@
         "dev-kill": "npx kill-port 3000",
         "format": "prettier --write src",
         "linter": "npx eslint src",
-        "linter:fix" : "npx eslint src --fix",
-        "linter:fix-dry" : "npx eslint src --fix-dry-run --format json"
+        "linter:fix": "npx eslint src --fix",
+        "linter:fix-dry": "npx eslint src --fix-dry-run --format json"
     },
     "keywords": [],
     "author": "",
@@ -55,6 +55,7 @@
         "ts-node": "^10.9.2",
         "typescript": "^6.0.2",
         "typescript-eslint": "^8.74.0",
-        "vitest": "^4.1.10"
+        "vitest": "^4.1.10",
+        "zod-prisma-types": "^3.3.11"
     }
 }
