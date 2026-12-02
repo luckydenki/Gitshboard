@@ -5,12 +5,12 @@ import { githubOrgProfileDetailsQuery } from "../client/queries/github/org-profi
 import { githubOrgProfileMembersQuery } from "../client/queries/github/org-profile-members.query";
 import { githubOrgPublicRepositoriesQuery } from "../client/queries/github/org-public-repositories.query";
 import type {
-    GithubGQLOrgProfileDetailsQuery as OrgProfileDetailsQuery,
-    GithubGQLOrgProfileDetailsQueryVariables as OrgProfileDetailsQueryVariables,
-    GithubGQLOrgProfileMembersQuery as OrgProfileMembersQuery,
-    GithubGQLOrgProfileMembersQueryVariables as OrgProfileMembersQueryVariables,
-    GithubGQLOrgPublicRepositoriesQuery as OrgPublicRepositoriesQuery,
-    GithubGQLOrgPublicRepositoriesQueryVariables as OrgPublicRepositoriesQueryVariables,
+    GithubGQLGetOrgProfileDetailsQuery as OrgProfileDetailsQuery,
+    GithubGQLGetOrgProfileDetailsQueryVariables as OrgProfileDetailsQueryVariables,
+    GithubGQLGetOrgProfileMembersQuery as OrgProfileMembersQuery,
+    GithubGQLGetOrgProfileMembersQueryVariables as OrgProfileMembersQueryVariables,
+    GithubGQLGetOrgPublicRepositoriesQuery as OrgPublicRepositoriesQuery,
+    GithubGQLGetOrgPublicRepositoriesQueryVariables as OrgPublicRepositoriesQueryVariables,
 } from "../types/github/graphql/operations.generated";
 import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonResponse } from "../types/middlewares/common";
@@ -150,7 +150,7 @@ org_router.get("/:login/repositories", checkToken, checkUser, async (req: AuthRe
             if (hasNextPage && (!endCursor || endCursor === after)) {
                 throw CommonError.create500Error("GitHub 저장소의 다음 페이지를 찾지 못했습니다.");
             }
-            after = hasNextPage ? endCursor ?? null : null;
+            after = hasNextPage ? (endCursor ?? null) : null;
         } while (after);
 
         const commonResponse: CommonResponse<GetOrgRepositoriesDto> = {
