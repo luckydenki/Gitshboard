@@ -1,7 +1,7 @@
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 import type { NamingConventionFormat, NamingConventionSelector, Rules } from "../eslint.type";
-import namingConvention from "../rules/naming-convention";
+import projectPlugin from "../plugin";
 
 const NamingRuleFactory = (
     selector: NamingConventionSelector,
@@ -32,7 +32,7 @@ export default defineConfig([
         //ex) const count: number = 1;
         //기본 eslint 파서는 js 기준으로 동작해서 :number 같은 typescript 타입 문법을 모른다.
         //typescript-eslint 가 그걸 잘 제공해줌
-        plugins: { project: { rules: { "naming-convention": namingConvention } } },
+        plugins: { project: projectPlugin },
     },
     {
         files: ["src/controllers/**/*.controllers.ts"],

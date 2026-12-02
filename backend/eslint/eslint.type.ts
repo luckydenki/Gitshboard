@@ -330,7 +330,7 @@ export type TypeScriptESLintRules =
     | "@typescript-eslint/unbound-method"
     | "@typescript-eslint/unified-signatures"
     | "@typescript-eslint/use-unknown-in-catch-callback-variable";
-export type ProjectESLintRules = "project/naming-convention";
+export type ProjectESLintRules = "project/naming-convention" | "project/require-default-class";
 export type Rules = Partial<
     Record<ESLintBaseRules | TypeScriptESLintRules | ProjectESLintRules, Linter.RuleEntry>
 >;
