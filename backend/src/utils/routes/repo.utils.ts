@@ -12,25 +12,14 @@ class RepoUtils {
      * @returns 저장소 필드의 NOT_FOUND 오류가 있으면 true.
      */
     public static isRepositoryNotFound(error: unknown): boolean {
-        return error instanceof Error && "errors" in error && Array.isArray(error.errors) &&
-            error.errors.some((item) => item?.type === "NOT_FOUND" && item.path?.[0] === "repository");
-    }
-
-    /**
-     * 활동 조회에 사용하는 저장소 주소와 시간대의 형식을 확인합니다.
-     * @param owner 저장소 소유자 경로 값.
-     * @param repo 저장소 이름 경로 값.
-     * @param timezone 시간대 쿼리 값.
-     * @returns 형식이 유효한 입력값 또는 undefined.
-     */
-    public static parseActivityLocation(owner: unknown, repo: unknown, timezone: unknown) {
-        if (
-            typeof owner !== "string" || !/^[\w-]+$/.test(owner) ||
-            typeof repo !== "string" || !/^[\w.-]+$/.test(repo) ||
-            typeof timezone !== "string" || timezone.length > 100
-        ) return undefined;
-
-        return { owner, repo, timezone };
+        return (
+            error instanceof Error &&
+            "errors" in error &&
+            Array.isArray(error.errors) &&
+            error.errors.some(
+                (item) => item?.type === "NOT_FOUND" && item.path?.[0] === "repository",
+            )
+        );
     }
 
     /**
@@ -40,19 +29,27 @@ class RepoUtils {
      * @param now 현재 요청의 기준 시각(밀리초).
      * @returns 유효한 커서 데이터 또는 undefined.
      */
-    public static decodeActivityCursor(cursor: unknown, scope: string, now: number): RepoActivityCursor | undefined {
+    public static decodeActivityCursor(
+        cursor: unknown,
+        scope: string,
+        now: number,
+    ): RepoActivityCursor | undefined {
         if (typeof cursor !== "string" || !/^[\w-]{1,4096}$/.test(cursor)) return undefined;
 
         try {
             const parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
             if (
-                parsed?.scope !== scope || typeof parsed.asOf !== "string" ||
+                parsed?.scope !== scope ||
+                typeof parsed.asOf !== "string" ||
                 new Date(parsed.asOf).toISOString() !== parsed.asOf ||
-                Date.parse(parsed.asOf) > now || now - Date.parse(parsed.asOf) > 60 * 60 * 1000 ||
+                Date.parse(parsed.asOf) > now ||
+                now - Date.parse(parsed.asOf) > 60 * 60 * 1000 ||
                 typeof parsed.occurredAt !== "string" ||
                 new Date(parsed.occurredAt).toISOString() !== parsed.occurredAt ||
-                typeof parsed.id !== "string" || !parsed.id
-            ) return undefined;
+                typeof parsed.id !== "string" ||
+                !parsed.id
+            )
+                return undefined;
 
             return { asOf: parsed.asOf, occurredAt: parsed.occurredAt, id: parsed.id };
         } catch {
