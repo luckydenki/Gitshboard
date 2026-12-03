@@ -26,6 +26,7 @@ export default defineConfig([
             "src/services/**/*.services.ts",
             "src/client/**/*.client.ts",
             "src/mapper/**/*.mapper.ts",
+            "src/utils/routes/**/*.ts",
         ],
         languageOptions: { parser: tseslint.parser },
         //어떤 언어 및 문법으로 읽을 지 지정하는 설정
@@ -52,6 +53,12 @@ export default defineConfig([
         files: ["src/mapper/**/*.mapper.ts"],
         rules: NamingRuleFactory("class", ["PascalCase"], {
             suffix: ["Mapper"],
+        }),
+    },
+    {
+        files: ["src/utils/routes/**/*.ts"],
+        rules: NamingRuleFactory("class", ["PascalCase"], {
+            suffix: ["Utils"],
         }),
     },
 ]);
