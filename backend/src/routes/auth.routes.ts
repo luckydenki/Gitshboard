@@ -98,7 +98,11 @@ auth_router.get("/github/scopes", authToken, authUser, async (req: AuthRequest, 
 auth_router.post("/logout", authToken, authUser, authController.logoutUser);
 
 auth_router.use((req, res) => {
-    res.status(404).json({ error: "Not Found" });
+    const errorResponse = CommonError.create404Error(
+        "요청하신 인증 API를 찾을 수 없습니다.",
+        req.originalUrl,
+    );
+    res.status(errorResponse.status).json(errorResponse);
 });
 
 export default auth_router;

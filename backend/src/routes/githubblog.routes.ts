@@ -252,8 +252,15 @@ githubblog_router.get("/blog/thumbnails", async (req, res) => {
                 type: "",
             });
         }
-    } catch (err) {
-        res.status(500).json(err);
+    } catch (err: unknown) {
+        const errorResponse: CommonErrorResponse =
+            err instanceof CommonError
+                ? err
+                : CommonError.create500Error(
+                      "블로그 썸네일을 불러오지 못했습니다.",
+                      req.originalUrl,
+                  );
+        res.status(errorResponse.status).json(errorResponse);
     }
 });
 

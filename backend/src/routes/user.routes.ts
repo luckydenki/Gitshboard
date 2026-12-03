@@ -114,13 +114,11 @@ user_router.get("/userheader", authToken, authUser, async (req: AuthRequest, res
             variables,
         );
         if (!userData) {
-            return res
-                .status(404)
-                .json({
-                    status: 404,
-                    type: "Not Found",
-                    title: "GitHub 사용자를 찾을 수 없습니다.",
-                });
+            return res.status(404).json({
+                status: 404,
+                type: "Not Found",
+                title: "GitHub 사용자를 찾을 수 없습니다.",
+            });
         }
         const response: CommonResponse<typeof userData> = {
             status: 200,
@@ -184,18 +182,17 @@ user_router.get("/repos", authToken, authUser, async (req: AuthRequest, res) => 
                 detail: `GitHub API 요청 중 오류가 발생했습니다. 상태 코드: ${github_response.status}`,
                 instance: "/api/users/repos",
             };
-            throw errorResponse;
+            throw new CommonError(errorResponse);
         }
-    } catch (error: any) {
-        //어떤 이유에 의한 에러인게 구체적으로 들어오면 항상 {status, message} 형태로 error가 옵니다.
-        if ("status" in error) {
+    } catch (error: unknown) {
+        if (error instanceof CommonError) {
             res.status(error.status).json(error);
         } else {
             const errorResponse: CommonErrorResponse = {
                 status: 500,
                 title: "Internal Server Error",
                 type: "Server Error",
-                detail: error.message || "서버 에러",
+                detail: error instanceof Error ? error.message : "서버 에러",
                 instance: "/api/users/repos",
             };
             res.status(500).json(errorResponse);
