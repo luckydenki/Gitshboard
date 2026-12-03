@@ -11,7 +11,7 @@ describe("Controller·Service의 클래스 default export", () => {
             overrideConfigFile: true,
             overrideConfig: [...naming, ...exportsConfig],
         });
-        const [valid] = await eslint.lintText("export default class RepoController {}", {
+        const [valid] = await eslint.lintText("export default class RepoControllers {}", {
             filePath: "src/controllers/repo.controllers.ts",
         });
         expect(valid.messages).toEqual([]);

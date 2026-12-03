@@ -81,7 +81,7 @@ describe("JSON 에러 응답 타입 계약", () => {
     it("실제 ESLint 설정에서 Controller의 에러 타입을 검사한다", async () => {
         const actual = new ESLint();
         const [result] = await actual.lintText(
-            'import type {Response} from "express"; export default class AuthController { public handle(res: Response) {res.status(400).json({error: "오류"});}}',
+            'import type {Response} from "express"; export default class AuthControllers { public handle(res: Response) {res.status(400).json({error: "오류"});}}',
             {
                 filePath: "src/controllers/auth.controllers.ts",
             },

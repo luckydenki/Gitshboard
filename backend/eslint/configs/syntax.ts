@@ -16,7 +16,7 @@ export default defineConfig([
         },
     },
     {
-        files: ["src/utils/**/*.ts", "src/mapper/**/*.ts", "src/processor/**/*.ts"],
+        files: ["src/utils/**/*.ts", "src/mappers/**/*.ts", "src/processors/**/*.ts"],
         languageOptions: { parser: tseslint.parser },
         rules: {
             "no-restricted-syntax": [
@@ -25,7 +25,7 @@ export default defineConfig([
                     selector:
                         ":matches(MethodDefinition, TSAbstractMethodDefinition)[kind!='constructor']:matches([static!=true], [accessibility!='public'])",
                     message:
-                        "util·mapper·processor 클래스 메서드는 명시적으로 public static으로 선언하세요.",
+                        "utils·mappers·processors 클래스 메서드는 명시적으로 public static으로 선언하세요.",
                 },
             ],
         },

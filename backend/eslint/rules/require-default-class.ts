@@ -7,7 +7,7 @@ const rule: Rule.RuleModule = {
         schema: [],
         messages: {
             required:
-                "Controller·Service는 이 파일에 정의한 클래스 또는 그 인스턴스를 default export하세요. 예: export default class RepoController {} 또는 export default new RepoController().",
+                "Controller·Service는 이 파일에 정의한 클래스 또는 그 인스턴스를 default export하세요. 예: export default class RepoControllers {} 또는 export default new RepoControllers().",
         },
     },
     /**

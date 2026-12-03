@@ -25,7 +25,8 @@ export default defineConfig([
             "src/controllers/**/*.controllers.ts",
             "src/services/**/*.services.ts",
             "src/client/**/*.client.ts",
-            "src/mapper/**/*.mapper.ts",
+            "src/mappers/**/*.mappers.ts",
+            "src/processors/**/*.processors.ts",
             "src/utils/routes/**/*.ts",
         ],
         languageOptions: { parser: tseslint.parser },
@@ -37,11 +38,11 @@ export default defineConfig([
     },
     {
         files: ["src/controllers/**/*.controllers.ts"],
-        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Controller"] }),
+        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Controllers"] }),
     },
     {
         files: ["src/services/**/*.services.ts"],
-        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Service"] }),
+        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Services"] }),
     },
     {
         files: ["src/client/**/*.client.ts"],
@@ -50,10 +51,14 @@ export default defineConfig([
         }),
     },
     {
-        files: ["src/mapper/**/*.mapper.ts"],
+        files: ["src/mappers/**/*.mappers.ts"],
         rules: NamingRuleFactory("class", ["PascalCase"], {
-            suffix: ["Mapper"],
+            suffix: ["Mappers"],
         }),
+    },
+    {
+        files: ["src/processors/**/*.processors.ts"],
+        rules: NamingRuleFactory("class", ["PascalCase"], { suffix: ["Processors"] }),
     },
     {
         files: ["src/utils/routes/**/*.ts"],
