@@ -4,10 +4,10 @@ import type {
     GithubRestReposListForUserResponse,
     GithubRestReposListLanguagesResponse,
 } from "../types/github/rest/user-develop-style";
-import UserDevelopStyleProcess from "../processor/user-develop-style.processor";
+import UserDevelopStyleProcessors from "../processors/user-develop-style.processors";
 import GithubUserDevelopStyleClient from "../client/user-develop-style.client";
 
-export default class UserDevelopStyleService {
+export default class UserDevelopStyleServices {
     public async getOverview(login: string, timezone: string): Promise<UserDevelopStyle> {
         const client = new GithubUserDevelopStyleClient();
         const repositories_response = await client.listRepositories(login);
@@ -34,8 +34,8 @@ export default class UserDevelopStyleService {
             (e) => e.created_at && new Date(e.created_at) >= from && new Date(e.created_at) <= to,
         );
         const data: UserDevelopStyle = {
-            ...UserDevelopStyleProcess.summarizeRepositories(repositoryData),
-            ...UserDevelopStyleProcess.summarizeDevelopActivity(selected, login, timezone),
+            ...UserDevelopStyleProcessors.summarizeRepositories(repositoryData),
+            ...UserDevelopStyleProcessors.summarizeDevelopActivity(selected, login, timezone),
             coverage: {
                 from: from.toISOString(),
                 to: to.toISOString(),

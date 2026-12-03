@@ -20,7 +20,7 @@ const errorHandler = (error: unknown) => {
     }
 };
 
-class ContributionService {
+class ContributionServices {
     public getCommitActivity = async (
         githubAccessToken: string | undefined,
         githubUsername: string | undefined,
@@ -76,5 +76,5 @@ class ContributionService {
     };
 }
 
-const contributionService = new ContributionService();
+const contributionService = new ContributionServices();
 export default contributionService;

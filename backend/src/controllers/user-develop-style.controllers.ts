@@ -9,7 +9,7 @@ import {
     userDevelopStyleTimezoneSchema,
 } from "../schema/zod/user-develop-style";
 
-export default class UserDevelopStyleController {
+export default class UserDevelopStyleControllers {
     private services = new UserDevelopStyleServices();
     public getOverview = async (req: Request, res: Response) => {
         try {

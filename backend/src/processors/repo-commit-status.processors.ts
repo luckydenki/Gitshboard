@@ -1,21 +1,43 @@
-import type { CommitStatusPeriod, CommitStatusWeek, CommitStatusCodeWeek } from "../types/controllers/repo-commit-status";
+import type {
+    CommitStatusPeriod,
+    CommitStatusWeek,
+    CommitStatusCodeWeek,
+} from "../types/controllers/repo-commit-status";
 
-export type CommitStatusCommit = { sha: string; committedAt: string; additions: number; deletions: number };
+export type CommitStatusCommit = {
+    sha: string;
+    committedAt: string;
+    additions: number;
+    deletions: number;
+};
 
 /** 커밋 현황의 날짜 경계와 집계값을 계산합니다. */
-class RepoCommitStatusProcessor {
+class RepoCommitStatusProcessors {
     /** 요청 시간대의 날짜와 시각을 추출합니다. */
     public static localParts(value: string | number, timezone: string) {
         const parts = new Intl.DateTimeFormat("en-US", {
-            timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
-            hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+            timeZone: timezone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23",
         }).formatToParts(new Date(value));
         const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
         const year = get("year");
         const month = get("month");
         const day = get("day");
-        return { date: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-            year, month, day, hour: get("hour"), minute: get("minute"), second: get("second") };
+        return {
+            date: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+            year,
+            month,
+            day,
+            hour: get("hour"),
+            minute: get("minute"),
+            second: get("second"),
+        };
     }
 
     /** 날짜를 달력 기준 일수만큼 이동합니다. */
@@ -38,7 +60,14 @@ class RepoCommitStatusProcessor {
         let result = target;
         for (let attempt = 0; attempt < 4; attempt++) {
             const local = this.localParts(result, timezone);
-            const represented = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second);
+            const represented = Date.UTC(
+                local.year,
+                local.month - 1,
+                local.day,
+                local.hour,
+                local.minute,
+                local.second,
+            );
             const next = result + target - represented;
             if (next === result) break;
             result = next;
@@ -67,16 +96,29 @@ class RepoCommitStatusProcessor {
     }
 
     /** 주별 점과 줄 수를 집계합니다. */
-    public static weeks(commits: readonly CommitStatusCommit[], fromDate: string, toDate: string, timezone: string): CommitStatusCodeWeek[] {
+    public static weeks(
+        commits: readonly CommitStatusCommit[],
+        fromDate: string,
+        toDate: string,
+        timezone: string,
+    ): CommitStatusCodeWeek[] {
         const points: CommitStatusCodeWeek[] = [];
         for (let date = this.monday(fromDate); date < toDate; date = this.moveDate(date, 7)) {
             const next = this.moveDate(date, 7);
-            points.push({ from: this.midnight(date, timezone), to: this.midnight(next < toDate ? next : toDate, timezone),
-                count: 0, additions: 0, deletions: 0, net: 0 });
+            points.push({
+                from: this.midnight(date, timezone),
+                to: this.midnight(next < toDate ? next : toDate, timezone),
+                count: 0,
+                additions: 0,
+                deletions: 0,
+                net: 0,
+            });
         }
         for (const commit of commits) {
             const timestamp = Date.parse(commit.committedAt);
-            const point = points.find((item) => timestamp >= Date.parse(item.from) && timestamp < Date.parse(item.to));
+            const point = points.find(
+                (item) => timestamp >= Date.parse(item.from) && timestamp < Date.parse(item.to),
+            );
             if (!point) continue;
             point.count++;
             point.additions += commit.additions;
@@ -87,7 +129,10 @@ class RepoCommitStatusProcessor {
     }
 
     /** 기간 내 커밋만 반환합니다. */
-    public static within(commits: readonly CommitStatusCommit[], period: CommitStatusPeriod): CommitStatusCommit[] {
+    public static within(
+        commits: readonly CommitStatusCommit[],
+        period: CommitStatusPeriod,
+    ): CommitStatusCommit[] {
         const start = Date.parse(period.from);
         const end = Date.parse(period.to);
         return commits.filter((commit) => {
@@ -98,11 +143,14 @@ class RepoCommitStatusProcessor {
 
     /** 이전 기간 대비 백분율을 계산합니다. */
     public static growth(count: number, previous: number): number | null {
-        return previous === 0 ? null : (count - previous) * 100 / previous;
+        return previous === 0 ? null : ((count - previous) * 100) / previous;
     }
 
     /** 연속 활동 주의 최장 길이와 현재 진행 여부를 계산합니다. */
-    public static activeWeekStreak(points: readonly CommitStatusWeek[]): { weeks: number; ongoing: boolean } {
+    public static activeWeekStreak(points: readonly CommitStatusWeek[]): {
+        weeks: number;
+        ongoing: boolean;
+    } {
         let longest = 0;
         let current = 0;
         for (const point of points) {
@@ -113,4 +161,4 @@ class RepoCommitStatusProcessor {
     }
 }
 
-export default RepoCommitStatusProcessor;
+export default RepoCommitStatusProcessors;

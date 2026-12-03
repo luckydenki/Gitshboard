@@ -18,8 +18,8 @@ import {
 } from "../utils/stat";
 import CommonError from "../utils/common-error";
 import RepoUtils from "../utils/routes/repo.utils";
-import RepoActivityMapper from "../mapper/repo-activity.mapper";
-import RepoActivityProcessor from "../processor/repo-activity.processor";
+import RepoActivityMappers from "../mappers/repo-activity.mappers";
+import RepoActivityProcessors from "../processors/repo-activity.processors";
 
 const MAX_RECENT_ACTIVITY_EVENTS = 100;
 
@@ -29,7 +29,7 @@ const createRedisKey = (githubUsername: string, dataType: string) => {
     return `gitshboard:stats:${githubUsername}:${dataType}`;
 };
 
-class RepoService {
+class RepoServices {
     private async getReadmeTree(
         owner: string,
         repo: string,
@@ -344,7 +344,7 @@ class RepoService {
                 "summary",
                 selectedBranch,
             );
-        const { dailyCommits, peakDay } = RepoActivityProcessor.summarizeByDay(
+        const { dailyCommits, peakDay } = RepoActivityProcessors.summarizeByDay(
             events,
             dates,
             dateKey,
@@ -396,7 +396,7 @@ class RepoService {
             throw CommonError.create400Error("올바른 IANA 시간대가 필요합니다.");
         }
 
-        const { dates, lastDate, since, dateKey, inWindow } = RepoActivityProcessor.getWindow(
+        const { dates, lastDate, since, dateKey, inWindow } = RepoActivityProcessors.getWindow(
             asOf,
             clock,
         );
@@ -441,12 +441,12 @@ class RepoService {
             const commitTarget = branchRef?.target;
             const commits =
                 commitTarget && "history" in commitTarget ? commitTarget.history : undefined;
-            events = RepoActivityProcessor.collectEvents(
+            events = RepoActivityProcessors.collectEvents(
                 events,
-                RepoActivityMapper.toEvents(repository, commits),
+                RepoActivityMappers.toEvents(repository, commits),
                 includeEvent,
             );
-            variables = RepoActivityProcessor.nextPageVariables(
+            variables = RepoActivityProcessors.nextPageVariables(
                 variables,
                 repository,
                 commits,
@@ -464,13 +464,13 @@ class RepoService {
                 break;
         }
 
-        const { orderedEvents, counts } = RepoActivityProcessor.summarize(
+        const { orderedEvents, counts } = RepoActivityProcessors.summarize(
             events,
             isSummary,
             MAX_RECENT_ACTIVITY_EVENTS,
         );
 
-        const truncatedSources = RepoActivityProcessor.truncatedSources(variables);
+        const truncatedSources = RepoActivityProcessors.truncatedSources(variables);
 
         return {
             events: orderedEvents,
@@ -571,5 +571,5 @@ class RepoService {
     };
 }
 
-const repoService = new RepoService();
+const repoService = new RepoServices();
 export default repoService;

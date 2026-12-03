@@ -5,7 +5,7 @@ import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/c
 import CommonError from "../utils/common-error";
 import { repoParamsSchema } from "../schema/zod/repo";
 
-class RepoProjectController {
+class RepoProjectControllers {
     private handle<T>(
         load: (request: { owner: string; repo: string; token?: string }) => Promise<T>,
     ) {
@@ -38,4 +38,4 @@ class RepoProjectController {
     public deployments = this.handle((request) => service.getDeployments(request));
 }
 
-export default new RepoProjectController();
+export default new RepoProjectControllers();

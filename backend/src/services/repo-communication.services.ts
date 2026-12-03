@@ -1,5 +1,5 @@
 import RepoCommunicationCollection from "./repo-communication.collection";
-import RepoCommunicationProcessor from "../processor/repo-communication.processor";
+import RepoCommunicationProcessors from "../processors/repo-communication.processors";
 import GithubRepoCommunicationClient from "../client/repo-communication.client";
 import type {
     CommunicationMetric,
@@ -13,7 +13,7 @@ import {
     recentContributorStats,
 } from "../utils/repo-communication";
 import CommonError from "../utils/common-error";
-export default class RepoCommunicationService {
+export default class RepoCommunicationServices {
     private client: GithubRepoCommunicationClient;
     private asOf = new Date().toISOString();
     private deadline = Date.now() + 40000;
@@ -108,7 +108,7 @@ export default class RepoCommunicationService {
             data.popular = this.partial();
             return;
         }
-        const { distribution, responses, cohort } = RepoCommunicationProcessor.overview(
+        const { distribution, responses, cohort } = RepoCommunicationProcessors.overview(
             items,
             categories,
             this.asOf,
@@ -135,7 +135,7 @@ export default class RepoCommunicationService {
                     ),
                 });
             }
-            data.popular = this.complete(RepoCommunicationProcessor.rank(ranked));
+            data.popular = this.complete(RepoCommunicationProcessors.rank(ranked));
         } catch (error) {
             const upstream = error as { status?: number; message?: string };
             data.popular =

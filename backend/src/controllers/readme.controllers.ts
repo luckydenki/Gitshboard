@@ -6,8 +6,7 @@ import readmeService from "../services/readme.services";
 import { readmeErrorResponseHandler } from "../utils/readme.util";
 import z from "zod";
 
-
-class ReadmeController {
+class ReadmeControllers {
     public commitActivity = async (req: Request, res: Response) => {
         try {
             const reqFrom = req.query.from as string | undefined;
@@ -161,6 +160,6 @@ class ReadmeController {
     };
 }
 
-const readmeController = new ReadmeController();
+const readmeController = new ReadmeControllers();
 
 export default readmeController;

@@ -1,15 +1,15 @@
 import githubDeploymentsClient from "../client/repo-project-deployments.client";
 import type { GetRepoProjectDeploymentsData } from "../types/controllers/repo-project";
-import RepoProjectDeploymentsProcessor, {
+import RepoProjectDeploymentsProcessors, {
     type Deployment,
     type Status,
-} from "../processor/repo-project-deployments.processor";
+} from "../processors/repo-project-deployments.processors";
 import CommonError from "../utils/common-error";
 
 const MAX_DEPLOYMENT_PAGES = 10;
 const MAX_CONTINUATION_PAGES = 3;
 
-class RepoProjectDeploymentsService {
+class RepoProjectDeploymentsServices {
     public async getDeployments(
         owner: string,
         repo: string,
@@ -28,7 +28,7 @@ class RepoProjectDeploymentsService {
                 throw CommonError.create404Error("저장소를 찾을 수 없습니다.");
             }
 
-            const selected = RepoProjectDeploymentsProcessor.selectDeployments(
+            const selected = RepoProjectDeploymentsProcessors.selectDeployments(
                 repository.deployments.nodes,
                 asOf,
             );
@@ -49,7 +49,7 @@ class RepoProjectDeploymentsService {
             const timeline = await this.getTimeline(deployment, token);
             records.push({ deployment, timeline });
         }
-        const summary = RepoProjectDeploymentsProcessor.summarize(records, asOf);
+        const summary = RepoProjectDeploymentsProcessors.summarize(records, asOf);
         return { ...summary, partial: partial || summary.partial };
     }
 
@@ -85,4 +85,4 @@ class RepoProjectDeploymentsService {
     }
 }
 
-export default new RepoProjectDeploymentsService();
+export default new RepoProjectDeploymentsServices();

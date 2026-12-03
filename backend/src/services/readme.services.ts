@@ -19,7 +19,7 @@ import { RenderLocale } from "../render/locale/RenderLocale";
 
 //TODO : 테스트 시 참고 사항 - 서비스 종속성 : contributionService, repoService
 
-class ReadmeService {
+class ReadmeServices {
     public commitActivity = async (
         githubUsername: string,
         reqWidth: number,
@@ -173,5 +173,5 @@ class ReadmeService {
     };
 }
 
-const readmeService = new ReadmeService();
+const readmeService = new ReadmeServices();
 export default readmeService;

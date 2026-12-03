@@ -3,11 +3,11 @@ import type {
     CommunicationCategoryInput,
 } from "../types/services/repo-communication";
 import type { CommunicationDiscussion } from "../types/controllers/repo-communication";
-export default class RepoCommunicationProcessor {
+export default class RepoCommunicationProcessors {
     /** overview: 전체 카테고리 분포와 최근 90일 응답 통계를 계산한다.
      * @param items 전체 Discussion 원본 노드. @param categories 전체 카테고리 노드.
      * @param asOf 수집 시작 UTC 시각. 반환값은 distribution, responses, cohort.
-     * @example RepoCommunicationProcessor.overview([], [], "2026-11-24T00:00:00Z") // 비율 null
+     * @example RepoCommunicationProcessors.overview([], [], "2026-11-24T00:00:00Z") // 비율 null
      * @see src/test/communication.processor.test.ts
      */
     public static overview(
@@ -43,7 +43,7 @@ export default class RepoCommunicationProcessor {
     }
     /** rank: 점수 내림차순, 동점 번호 내림차순 상위 3개를 반환한다. 입력은 변경하지 않는다.
      * @param rows 계산이 완료된 인기 후보 목록. @returns 정렬한 상위 3개 목록.
-     * @example RepoCommunicationProcessor.rank([]) // []
+     * @example RepoCommunicationProcessors.rank([]) // []
      * @see src/test/communication.processor.test.ts
      */
     public static rank(rows: CommunicationDiscussion[]) {

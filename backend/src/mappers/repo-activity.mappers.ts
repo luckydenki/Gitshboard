@@ -6,7 +6,7 @@ type ActivityTarget = NonNullable<NonNullable<ActivityRepository["defaultBranchR
 type ActivityCommits = Extract<ActivityTarget, { history: unknown }>["history"];
 
 /** GitHub 활동 응답을 서비스에서 사용하는 이벤트 형태로 변환합니다. */
-class RepoActivityMapper {
+class RepoActivityMappers {
     /**
      * 한 페이지의 PR을 공통 활동 이벤트로 변환합니다.
      * @param repository GitHub에서 조회한 저장소 활동 데이터.
@@ -136,4 +136,4 @@ class RepoActivityMapper {
     }
 }
 
-export default RepoActivityMapper;
+export default RepoActivityMappers;

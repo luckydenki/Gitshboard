@@ -9,7 +9,7 @@ import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/c
 import RepoCommunicationServices from "../services/repo-communication.services";
 import CommonError from "../utils/common-error";
 
-class RepoCommunicationController {
+class RepoCommunicationControllers {
     public get = async (req: AuthRequest, res: Response) => {
         res.set("Cache-Control", "private, no-store");
         try {
@@ -72,4 +72,4 @@ class RepoCommunicationController {
         }
     };
 }
-export default new RepoCommunicationController();
+export default new RepoCommunicationControllers();

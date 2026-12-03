@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { rankPopularIssues } from "../processor/repo-popular-issues.processor";
+import { rankPopularIssues } from "../processors/repo-popular-issues.processors";
 
 it("동점은 반응, 댓글, 번호 순으로 결정하고 최고 5개만 반환한다", () => {
     const issue = {

@@ -1,14 +1,24 @@
-import type { GetRepoProjectHistoryData, GetRepoProjectParticipationData } from "../types/controllers/repo-project";
-import type { GithubIssuesHistoryDto, GithubReposHistoryCommitsDto } from "../types/services/repo-project-history";
+import type {
+    GetRepoProjectHistoryData,
+    GetRepoProjectParticipationData,
+} from "../types/controllers/repo-project";
+import type {
+    GithubIssuesHistoryDto,
+    GithubReposHistoryCommitsDto,
+} from "../types/services/repo-project-history";
 
-export interface HistoryMonth { month: string; start: number; end: number }
+export interface HistoryMonth {
+    month: string;
+    start: number;
+    end: number;
+}
 export interface WorkItemAuthors {
     issueAuthors: Set<number>[];
     prAuthors: Set<number>[];
     oldest: number;
 }
 
-class RepoProjectHistoryProcessor {
+class RepoProjectHistoryProcessors {
     /**
      * 현재 UTC 월을 제외한 최근 완료된 6개월의 경계를 구합니다.
      * @param now 조회 기준 시각.
@@ -27,9 +37,15 @@ class RepoProjectHistoryProcessor {
      * @param months 월별 파일 수와 관측 용량.
      * @returns 월별 이력과 커버리지 정보.
      */
-    public static summarizeHistory(months: GetRepoProjectHistoryData["months"]): GetRepoProjectHistoryData {
-        const missingFileCountMonths = months.filter(({ fileCount }) => fileCount === null).map(({ month }) => month);
-        const unobservedDiskUsageMonths = months.filter(({ diskUsageKb }) => diskUsageKb === null).map(({ month }) => month);
+    public static summarizeHistory(
+        months: GetRepoProjectHistoryData["months"],
+    ): GetRepoProjectHistoryData {
+        const missingFileCountMonths = months
+            .filter(({ fileCount }) => fileCount === null)
+            .map(({ month }) => month);
+        const unobservedDiskUsageMonths = months
+            .filter(({ diskUsageKb }) => diskUsageKb === null)
+            .map(({ month }) => month);
         return {
             months,
             coverage: { missingFileCountMonths, unobservedDiskUsageMonths },
@@ -44,7 +60,11 @@ class RepoProjectHistoryProcessor {
      * @param months 집계 대상 월의 경계.
      * @returns 갱신된 작성자 집합과 가장 오래된 시각.
      */
-    public static collectWorkItemAuthors(current: WorkItemAuthors, items: GithubIssuesHistoryDto["data"], months: readonly HistoryMonth[]): WorkItemAuthors {
+    public static collectWorkItemAuthors(
+        current: WorkItemAuthors,
+        items: GithubIssuesHistoryDto["data"],
+        months: readonly HistoryMonth[],
+    ): WorkItemAuthors {
         const issueAuthors = current.issueAuthors.map((authors) => new Set(authors));
         const prAuthors = current.prAuthors.map((authors) => new Set(authors));
         let oldest = current.oldest;
@@ -64,7 +84,10 @@ class RepoProjectHistoryProcessor {
      * @param commits 현재 페이지의 커밋 목록.
      * @returns 갱신된 작성자별 최초 시각.
      */
-    public static collectCommitAuthors(current: ReadonlyMap<number, number>, commits: GithubReposHistoryCommitsDto["data"]): Map<number, number> {
+    public static collectCommitAuthors(
+        current: ReadonlyMap<number, number>,
+        commits: GithubReposHistoryCommitsDto["data"],
+    ): Map<number, number> {
         const firstCommitByAuthor = new Map(current);
         for (const commit of commits) {
             const id = commit.author?.id;
@@ -95,23 +118,32 @@ class RepoProjectHistoryProcessor {
             const workItemsComplete = workItems.complete || start > workItems.oldest;
             return {
                 month,
-                issueAuthors: repositoryExisted && workItemsComplete ? workItems.issueAuthors[index].size : null,
-                prAuthors: repositoryExisted && workItemsComplete ? workItems.prAuthors[index].size : null,
-                contributors: repositoryExisted && commits.complete
-                    ? [...commits.firstCommitByAuthor.values()].filter((date) => date < end).length
-                    : null,
+                issueAuthors:
+                    repositoryExisted && workItemsComplete
+                        ? workItems.issueAuthors[index].size
+                        : null,
+                prAuthors:
+                    repositoryExisted && workItemsComplete ? workItems.prAuthors[index].size : null,
+                contributors:
+                    repositoryExisted && commits.complete
+                        ? [...commits.firstCommitByAuthor.values()].filter((date) => date < end)
+                              .length
+                        : null,
             };
         });
-        const latestContributor = [...results].reverse().find(({ contributors }) => contributors !== null);
+        const latestContributor = [...results]
+            .reverse()
+            .find(({ contributors }) => contributors !== null);
         return {
             months: results,
             latestContributorCount: latestContributor?.contributors ?? null,
             latestContributorMonth: latestContributor?.month ?? null,
-            partial: results.some(({ issueAuthors, prAuthors, contributors }) =>
-                issueAuthors === null || prAuthors === null || contributors === null,
+            partial: results.some(
+                ({ issueAuthors, prAuthors, contributors }) =>
+                    issueAuthors === null || prAuthors === null || contributors === null,
             ),
         };
     }
 }
 
-export default RepoProjectHistoryProcessor;
+export default RepoProjectHistoryProcessors;

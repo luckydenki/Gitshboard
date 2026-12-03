@@ -29,7 +29,7 @@ const knownTools = new Map([
     ["eslint", "ESLint"],
 ]);
 
-class RepoProjectService {
+class RepoProjectServices {
     private location({ owner, repo, token }: ProjectRequest) {
         return { owner, name: repo, token: token || undefined };
     }
@@ -249,4 +249,4 @@ class RepoProjectService {
     }
 }
 
-export default new RepoProjectService();
+export default new RepoProjectServices();

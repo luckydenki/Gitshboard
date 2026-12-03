@@ -5,7 +5,7 @@ export type ActivityInput = {
     payload: { action?: string };
 };
 
-export default class UserDevelopStyleProcess {
+export default class UserDevelopStyleProcessors {
     /**
      * summarizeDevelopActivity: 공개 기여 이벤트를 시간·요일·협업별로 집계합니다.
      * @param events type, created_at(ISO), repo.name(owner/repo), payload.action을 가진 이벤트.
@@ -69,8 +69,8 @@ export default class UserDevelopStyleProcess {
      * summarizeRepositories: 수집된 저장소의 언어 바이트와 토픽을 합산합니다.
      * @param repositories languages(언어별 바이트), topics(저장소 토픽 배열)를 가진 수집 결과.
      * @returns 전체 바이트 기준 언어 Top5, 기타 비율 및 저장소 토픽 빈도 Top3.
-     * @example UserDevelopStyleProcess.summarizeRepositories([]) // 빈 목록, 기타 0
-     * @example UserDevelopStyleProcess.summarizeRepositories([{languages:{TypeScript:100},topics:["react"]}])
+     * @example UserDevelopStyleProcessors.summarizeRepositories([]) // 빈 목록, 기타 0
+     * @example UserDevelopStyleProcessors.summarizeRepositories([{languages:{TypeScript:100},topics:["react"]}])
      * 테스트: backend/src/test/develop-style.test.ts
      */
     public static summarizeRepositories(

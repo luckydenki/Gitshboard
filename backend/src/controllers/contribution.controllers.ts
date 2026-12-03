@@ -5,7 +5,7 @@ import { CommonErrorResponse, CommonResponse } from "../types/middlewares/common
 import { Response } from "express";
 import CommonError from "../utils/common-error";
 
-class ContributionController {
+class ContributionControllers {
     public getCommitActivity = async (req: AuthRequest, res: Response) => {
         res.set("Cache-Control", "private, no-store");
         try {
@@ -55,5 +55,5 @@ class ContributionController {
     };
 }
 
-const contributionController = new ContributionController();
+const contributionController = new ContributionControllers();
 export default contributionController;

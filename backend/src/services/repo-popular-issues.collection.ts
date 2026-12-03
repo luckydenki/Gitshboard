@@ -3,7 +3,7 @@ import { repoPrIssueCollectionLimitMs } from "../client/repo-pr-issue.client";
 import type { GetRepoPopularIssuesData } from "../types/controllers/repo-popular-issues";
 import type { RestIssue } from "../types/github/rest/repo-pr-issue";
 import { issuePopularityScore } from "../utils/issue-popularity";
-import { rankPopularIssues } from "../processor/repo-popular-issues.processor";
+import { rankPopularIssues } from "../processors/repo-popular-issues.processors";
 
 const reactionNames = {
     THUMBS_UP: "+1",

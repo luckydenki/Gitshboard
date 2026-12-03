@@ -5,9 +5,9 @@ import type {
     GetRepoProjectParticipationData,
 } from "../types/controllers/repo-project";
 import CommonError from "../utils/common-error";
-import RepoProjectHistoryProcessor, {
+import RepoProjectHistoryProcessors, {
     type HistoryMonth,
-} from "../processor/repo-project-history.processor";
+} from "../processors/repo-project-history.processors";
 
 const PAGE_LIMIT = 15;
 
@@ -15,7 +15,7 @@ function hasNextPage(link?: string): boolean {
     return Boolean(link?.includes('rel="next"'));
 }
 
-class RepoProjectHistoryService {
+class RepoProjectHistoryServices {
     private async getAuthorizedRepository(
         client: GithubRepoProjectHistoryClient,
         owner: string,
@@ -43,7 +43,7 @@ class RepoProjectHistoryService {
     ): Promise<GetRepoProjectHistoryData> {
         const client = new GithubRepoProjectHistoryClient(token);
         const metadata = await this.getAuthorizedRepository(client, owner, repo, token);
-        const months = RepoProjectHistoryProcessor.completedMonths(new Date());
+        const months = RepoProjectHistoryProcessors.completedMonths(new Date());
         const isPublic = metadata.visibility === "public";
         await this.observeDiskUsage(metadata.node_id, metadata.size, isPublic);
         const canonicalOwner = metadata.owner.login;
@@ -96,7 +96,7 @@ class RepoProjectHistoryService {
                 return { month, fileCount: await fileCount, diskUsageKb };
             }),
         );
-        return RepoProjectHistoryProcessor.summarizeHistory(results);
+        return RepoProjectHistoryProcessors.summarizeHistory(results);
     }
 
     public async getParticipation(
@@ -106,7 +106,7 @@ class RepoProjectHistoryService {
     ): Promise<GetRepoProjectParticipationData> {
         const client = new GithubRepoProjectHistoryClient(token);
         const metadata = await this.getAuthorizedRepository(client, owner, repo, token);
-        const months = RepoProjectHistoryProcessor.completedMonths(new Date());
+        const months = RepoProjectHistoryProcessors.completedMonths(new Date());
         const canonicalOwner = metadata.owner.login;
         const canonicalRepo = metadata.name;
 
@@ -122,7 +122,7 @@ class RepoProjectHistoryService {
         ]);
 
         const createdAt = Date.parse(metadata.created_at ?? "");
-        return RepoProjectHistoryProcessor.summarizeParticipation(
+        return RepoProjectHistoryProcessors.summarizeParticipation(
             months,
             createdAt,
             workItems,
@@ -143,7 +143,7 @@ class RepoProjectHistoryService {
         };
         for (let page = 1; page <= PAGE_LIMIT; page++) {
             const response = await client.listWorkItems(owner, repo, page);
-            authors = RepoProjectHistoryProcessor.collectWorkItemAuthors(
+            authors = RepoProjectHistoryProcessors.collectWorkItemAuthors(
                 authors,
                 response.data,
                 months,
@@ -177,7 +177,7 @@ class RepoProjectHistoryService {
                 per_page: 100,
             });
             if (response)
-                firstCommitByAuthor = RepoProjectHistoryProcessor.collectCommitAuthors(
+                firstCommitByAuthor = RepoProjectHistoryProcessors.collectCommitAuthors(
                     firstCommitByAuthor,
                     response.data,
                 );
@@ -188,4 +188,4 @@ class RepoProjectHistoryService {
     }
 }
 
-export default new RepoProjectHistoryService();
+export default new RepoProjectHistoryServices();

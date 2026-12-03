@@ -1,11 +1,18 @@
-import type { GetRepoActivityData, RepoActivityCounts, RepoActivityEvent } from "../types/controllers/repo";
-import type { GithubGQLGetRepoActivityQuery, GithubGQLGetRepoActivityQueryVariables } from "../types/github/graphql/operations.generated";
+import type {
+    GetRepoActivityData,
+    RepoActivityCounts,
+    RepoActivityEvent,
+} from "../types/controllers/repo";
+import type {
+    GithubGQLGetRepoActivityQuery,
+    GithubGQLGetRepoActivityQueryVariables,
+} from "../types/github/graphql/operations.generated";
 
 type ActivityRepository = NonNullable<GithubGQLGetRepoActivityQuery["repository"]>;
 type ActivityTarget = NonNullable<NonNullable<ActivityRepository["defaultBranchRef"]>["target"]>;
 type ActivityCommits = Extract<ActivityTarget, { history: unknown }>["history"];
 
-class RepoActivityProcessor {
+class RepoActivityProcessors {
     /**
      * 스냅샷 기준 최근 7개 현지 날짜와 조회 시작 시각을 계산합니다.
      * @param asOf 활동 스냅샷의 ISO 시각.
@@ -84,13 +91,21 @@ class RepoActivityProcessor {
         }
         return {
             ...variables,
-            commitAfter, pullRequestAfter, issueAfter,
+            commitAfter,
+            pullRequestAfter,
+            issueAfter,
             readDefaultBranch: variables.readDefaultBranch && hasMoreCommits,
             readSelectedBranch: variables.readSelectedBranch && hasMoreCommits,
-            readPullRequests: Boolean(pullRequests?.pageInfo.hasNextPage && pullRequestAfter &&
-                !pullRequests.nodes?.some((pr) => pr && Date.parse(pr.updatedAt) < cutoffTime)),
-            readIssues: Boolean(issues?.pageInfo.hasNextPage && issueAfter &&
-                !issues.nodes?.some((issue) => issue && Date.parse(issue.updatedAt) < cutoffTime)),
+            readPullRequests: Boolean(
+                pullRequests?.pageInfo.hasNextPage &&
+                pullRequestAfter &&
+                !pullRequests.nodes?.some((pr) => pr && Date.parse(pr.updatedAt) < cutoffTime),
+            ),
+            readIssues: Boolean(
+                issues?.pageInfo.hasNextPage &&
+                issueAfter &&
+                !issues.nodes?.some((issue) => issue && Date.parse(issue.updatedAt) < cutoffTime),
+            ),
         };
     }
 
@@ -101,11 +116,15 @@ class RepoActivityProcessor {
      * @param limit 최근 활동의 최대 개수.
      * @returns 정리된 이벤트 목록과 유형별 건수.
      */
-    public static summarize(events: ReadonlyMap<string, RepoActivityEvent>, isSummary: boolean, limit: number) {
+    public static summarize(
+        events: ReadonlyMap<string, RepoActivityEvent>,
+        isSummary: boolean,
+        limit: number,
+    ) {
         const orderedEvents = [...events.values()];
         if (!isSummary) {
-            orderedEvents.sort((a, b) =>
-                b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id),
+            orderedEvents.sort(
+                (a, b) => b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id),
             );
             orderedEvents.length = Math.min(orderedEvents.length, limit);
         }
@@ -119,7 +138,9 @@ class RepoActivityProcessor {
      * @param variables 마지막 조회 이후의 다음 페이지 변수.
      * @returns 추가 조회가 필요한 활동 종류.
      */
-    public static truncatedSources(variables: GithubGQLGetRepoActivityQueryVariables): GetRepoActivityData["coverage"]["truncatedSources"] {
+    public static truncatedSources(
+        variables: GithubGQLGetRepoActivityQueryVariables,
+    ): GetRepoActivityData["coverage"]["truncatedSources"] {
         const sources: GetRepoActivityData["coverage"]["truncatedSources"] = [];
         if (variables.readDefaultBranch || variables.readSelectedBranch) sources.push("commit");
         if (variables.readPullRequests) sources.push("pull-request");
@@ -134,8 +155,16 @@ class RepoActivityProcessor {
      * @param dateKey 이벤트 시각을 현지 날짜로 변환하는 함수.
      * @returns 일별 커밋 건수와 최고 활동일.
      */
-    public static summarizeByDay(events: readonly RepoActivityEvent[], dates: readonly string[], dateKey: (value: string) => string) {
-        const days = dates.map((date) => ({ date, total: 0, counts: { commit: 0, "pull-request": 0, issue: 0 } }));
+    public static summarizeByDay(
+        events: readonly RepoActivityEvent[],
+        dates: readonly string[],
+        dateKey: (value: string) => string,
+    ) {
+        const days = dates.map((date) => ({
+            date,
+            total: 0,
+            counts: { commit: 0, "pull-request": 0, issue: 0 },
+        }));
         for (const event of events) {
             const day = days.find(({ date }) => date === dateKey(event.occurredAt));
             if (!day) continue;
@@ -144,9 +173,11 @@ class RepoActivityProcessor {
         }
         return {
             dailyCommits: days.map(({ date, counts }) => ({ date, count: counts.commit })),
-            peakDay: events.length ? days.reduce((peak, day) => day.total > peak.total ? day : peak) : null,
+            peakDay: events.length
+                ? days.reduce((peak, day) => (day.total > peak.total ? day : peak))
+                : null,
         };
     }
 }
 
-export default RepoActivityProcessor;
+export default RepoActivityProcessors;

@@ -14,7 +14,7 @@ import {
 } from "../schema/zod/repo-commit-status";
 
 /** 저장소 커밋 현황의 요청과 응답을 처리합니다. */
-class RepoCommitStatusController {
+class RepoCommitStatusControllers {
     public getOverview = async (req: AuthRequest, res: Response) => {
         res.set("Cache-Control", "private, no-store");
         try {
@@ -90,4 +90,4 @@ class RepoCommitStatusController {
     };
 }
 
-export default new RepoCommitStatusController();
+export default new RepoCommitStatusControllers();

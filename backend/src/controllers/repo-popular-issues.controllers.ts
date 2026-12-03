@@ -10,7 +10,7 @@ import repoPopularIssuesService from "../services/repo-popular-issues.services";
 import CommonError from "../utils/common-error";
 
 /** 인기 Issue의 수집·점수 집계 요청을 처리합니다. */
-class RepoPopularIssuesController {
+class RepoPopularIssuesControllers {
     public getRepoPopularIssues = async (req: AuthRequest, res: Response) => {
         const paramsResult = repoPopularIssuesParamsSchema.safeParse(req.params);
         const queryResult = repoPopularIssuesQuerySchema.safeParse(req.query);
@@ -56,4 +56,4 @@ class RepoPopularIssuesController {
     };
 }
 
-export default new RepoPopularIssuesController();
+export default new RepoPopularIssuesControllers();

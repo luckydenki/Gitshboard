@@ -1,7 +1,7 @@
 import GithubRepoPrIssueClient, {
     repoPrIssueCollectionLimitMs,
 } from "../client/repo-pr-issue.client";
-import RepoCommitStatusProcessor from "../processor/repo-commit-status.processor";
+import RepoCommitStatusProcessors from "../processors/repo-commit-status.processors";
 import type {
     DashboardPeriod,
     GetRepoIssueStatsData,
@@ -16,9 +16,9 @@ import {
     summarizeMilestone,
     summarizePullDetails,
     summarizePullOverview,
-} from "../processor/repo-pr-issue.processor";
+} from "../processors/repo-pr-issue.processors";
 
-export default class RepoPrIssueService {
+export default class RepoPrIssueServices {
     private readonly client: GithubRepoPrIssueClient;
     private readonly basis: DashboardPeriod;
     private readonly deadline = Date.now() + repoPrIssueCollectionLimitMs;
@@ -32,8 +32,8 @@ export default class RepoPrIssueService {
     ) {
         this.client = new GithubRepoPrIssueClient(owner, repo, token);
         const asOf = new Date().toISOString();
-        const today = RepoCommitStatusProcessor.localParts(asOf, timezone).date;
-        const { from, to } = RepoCommitStatusProcessor.daysPeriod(today, 28, timezone);
+        const today = RepoCommitStatusProcessors.localParts(asOf, timezone).date;
+        const { from, to } = RepoCommitStatusProcessors.daysPeriod(today, 28, timezone);
         this.basis = { asOf, timezone, period: { from, to } };
     }
 

@@ -9,7 +9,7 @@ import {
     repoPrIssueTimezoneSchema,
 } from "../schema/zod/repo-pr-issue";
 
-class RepoPrIssueController {
+class RepoPrIssueControllers {
     public getIssues = (req: AuthRequest, res: Response) => this.respond(req, res, "issues");
     public getPullRequests = (req: AuthRequest, res: Response) =>
         this.respond(req, res, "pullRequests");
@@ -67,4 +67,4 @@ class RepoPrIssueController {
     }
 }
 
-export default new RepoPrIssueController();
+export default new RepoPrIssueControllers();
