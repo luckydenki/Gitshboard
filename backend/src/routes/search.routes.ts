@@ -19,6 +19,7 @@ const search_router = Router();
 const octokit = new Octokit();
 const githubRestHeaders = { "X-GitHub-Api-Version": GITHUB_REST_API_VERSION };
 
+/** 검색 라우터의 동작 상태를 확인합니다. */
 search_router.get("/health", (req, res) => {
     res.json({ message: "Search route is working!" });
 });

@@ -20,6 +20,7 @@ import CommonError from "../utils/common-error";
 
 const org_router = Router();
 
+/** 조직 라우터의 동작 상태를 확인합니다. */
 org_router.get("/health", (_req, res) => {
     res.json({ message: "Org route is working!" });
 });

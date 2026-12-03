@@ -11,13 +11,12 @@ import CommonError from "../utils/common-error";
 const auth_router = Router();
 const octokit = new Octokit();
 
-// api/auth/health
+/** 인증 라우터의 동작 상태를 확인합니다. */
 auth_router.get("/health", (req, res) => {
     res.json({ message: "Auth route is working!" });
 });
 
-// api/auth
-// 토큰 검증과 user 객체만 가져오는 api
+/** 앱 토큰을 검증하고 로그인한 사용자 정보를 반환합니다. */
 auth_router.get("/", authToken, authUser, (req: AuthRequest, res) => {
     const response: CommonResponse<UserWithAccessToken> = {
         success: true,
@@ -28,13 +27,10 @@ auth_router.get("/", authToken, authUser, (req: AuthRequest, res) => {
     res.status(200).json(response);
 });
 
-//  api/auth/check
-// 로그인 된 사용자인지 단순 체크하는 api
+/** 요청의 로그인 여부를 확인합니다. */
 auth_router.get("/check", checkToken, authController.check);
 
-// api/auth/github
-// 깃허브 로그인 시, 깃허브에서 받은 code를 이용하여 access_token을 발급받고,
-// 해당 access_token으로 깃허브 사용자 정보를 가져오는 api
+/** GitHub OAuth 인증 코드로 액세스 토큰과 사용자 정보를 조회하고 앱 로그인 쿠키를 발급합니다. */
 auth_router.post("/github", authController.getGithubUser);
 
 /**
@@ -95,6 +91,7 @@ auth_router.get("/github/scopes", authToken, authUser, async (req: AuthRequest, 
     }
 });
 
+/** 인증된 사용자의 앱 로그인 쿠키를 제거해 로그아웃합니다. */
 auth_router.post("/logout", authToken, authUser, authController.logoutUser);
 
 auth_router.use((req, res) => {

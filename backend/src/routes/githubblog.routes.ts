@@ -6,6 +6,7 @@ import { redisClient } from "../infra/redis/redisClient";
 
 const githubblog_router = Router();
 
+/** GitHub 블로그 라우터의 동작 상태를 확인합니다. */
 githubblog_router.get("/health", (req, res) => {
     res.json({ message: "Github Blog route is working!" });
 });
@@ -204,6 +205,7 @@ interface BlogThumbnail {
     thumbnailUrl: string | null; //derived
 }
 
+/** 캐시 또는 GitHub 블로그에서 최근 게시물의 링크와 썸네일을 조회합니다. */
 githubblog_router.get("/blog/thumbnails", async (req, res) => {
     try {
         const cached_thumbnails = await redisClient.get("githubblog:thumbnails");
