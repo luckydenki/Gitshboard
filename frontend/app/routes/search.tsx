@@ -1,8 +1,6 @@
-import SearchBar from "~/components/page/home/SearchBar";
-import SearchPagination from "~/components/page/search/SearchPagination";
-import SearchUserItem from "~/components/page/search/SearchUserItem";
-import SearchRepoItem from "~/components/page/search/SearchRepoItem";
-import SearchResultHeader from "~/components/page/search/SearchResultHeader";
+import { HomeGroup } from "~/components/page/home/group/Home";
+import { SearchGroup } from "~/components/page/search/group/Search";
+
 import { useSearchParams } from "react-router";
 import useSearchResults from "~/hooks/useSearchResults";
 
@@ -36,7 +34,7 @@ export default function Search() {
 
             <main className="px-main-x-side grid grid-rows-[auto_1fr]">
                 <section className="flex h-fit w-full flex-col items-center justify-center gap-4 pt-22 pb-12">
-                    <SearchBar
+                    <HomeGroup.SearchBar
                         enableFilter={true}
                         variant={{
                             wsize: "sm",
@@ -46,7 +44,7 @@ export default function Search() {
 
                 <section className="flex min-h-screen w-full flex-col gap-4 justify-self-center pb-12">
                     {!isLoading && (
-                        <SearchResultHeader total_count={result?.data.total_count ?? 0} />
+                        <SearchGroup.ResultHeader total_count={result?.data.total_count ?? 0} />
                     )}
                     {isLoading ? (
                         <div className="flex flex-col gap-4">
@@ -83,18 +81,18 @@ export default function Search() {
                         <section className="flex flex-col gap-3">
                             {result.category === "repos"
                                 ? result.data.items.map((item) => (
-                                      <SearchRepoItem
+                                      <SearchGroup.RepoItem
                                           key={`repo-${item.id}`}
                                           item={item}
                                       />
                                   ))
                                 : result.data.items.map((item) => (
-                                      <SearchUserItem
+                                      <SearchGroup.UserItem
                                           key={`user-${item.id}`}
                                           item={item}
                                       />
                                   ))}
-                            <SearchPagination
+                            <SearchGroup.Pagination
                                 currentPage={page}
                                 totalPages={Math.ceil(
                                     Math.min(result.data.total_count, searchResultLimit) / perPage,
