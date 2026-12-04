@@ -1,13 +1,26 @@
 import { redisClient } from "../infra/redis/redisClient";
 import { isYYYYMMDD } from "../utils/parseDate";
+import type { ZodType } from "zod";
 
 class RedisRepository {
-    public get = async <T>(key: string): Promise<T | null> => {
+    /**
+     * get: JSON 캐시를 읽고 전달받은 Zod 스키마로 검증합니다.
+     * @param key 조회할 Redis 키.
+     * @param schema 반환 데이터의 검증 스키마. 생략한 기존 통계 호출은 이전 동작을 유지합니다.
+     * @returns 검증된 데이터. 캐시 부재·잘못된 JSON·스키마 불일치·Redis 오류는 null입니다.
+     * @example get(key, z.string()) // SVG 문자열 또는 null
+     * @see src/test/redis-auth-cache.test.ts
+     */
+    public get = async <T>(key: string, schema?: ZodType<T>): Promise<T | null> => {
         try {
             const cachedData = await redisClient.get(key);
             console.log("Redis get : key", key, "cachedData", cachedData);
             if (cachedData) {
-                return JSON.parse(cachedData) as T;
+                const parsed: unknown = JSON.parse(cachedData);
+                // 아직 스키마를 도입하지 않은 통계 캐시의 호출 방식은 유지합니다.
+                if (!schema) return parsed as T;
+                const result = schema.safeParse(parsed);
+                return result.success ? result.data : null;
             }
         } catch (err) {
             console.error("Failed to get cache", err);
