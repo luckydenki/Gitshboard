@@ -1,8 +1,8 @@
 import { RepoDashboardGroup } from "~/components/page/repo-dashboard/group/RepoDashboard";
 import { NavLink, Outlet, useParams } from "react-router";
 
-import { CommonBackground } from "~/components/common/CommonBackground";
-import { DashboardLayout } from "~/components/common/AccountDashboard/AccountDashboardLayout";
+import CommonBackground from "~/components/common/CommonBackground";
+import DashboardLayout from "~/components/common/AccountDashboard/AccountDashboardLayout";
 const menuTabs = [
     { label: "최근 활동", to: "." },
     { label: "README", to: "readme" },

@@ -4,8 +4,10 @@ import {
     formatCommitChange,
     formatCommitNumber,
 } from "~/utils/page/repo-commit-status";
-type Props = { overview: RepoCommitStatusOverviewDto };
-export default function RepoCommitStatusSummarySection({ overview }: Props) {
+type RepoCommitStatusSummarySectionProps = { overview: RepoCommitStatusOverviewDto };
+export default function RepoCommitStatusSummarySection({
+    overview,
+}: RepoCommitStatusSummarySectionProps) {
     const yearly = completeCommitValue(overview.yearly);
     const periods = completeCommitValue(overview.periods);
     const total = yearly?.count ?? null;

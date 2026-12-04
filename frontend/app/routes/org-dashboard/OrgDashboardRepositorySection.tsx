@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import AccountDashboardRepositoryListItem, {
     AccountDashboardRepositoryListSkleton,
 } from "~/components/common/AccountDashboard/AccountDashboardRepositoryList";
-import { AccountDashboardRepositoryStatsSection } from "~/components/common/AccountDashboard/AccountDashboardRepositoryStatsSection";
+import AccountDashboardRepositoryStatsSection from "~/components/common/AccountDashboard/AccountDashboardRepositoryStatsSection";
 import { useOrgDashboardRepositories } from "~/hooks/api/useOrgDashboardRepositories";
 
 export default function OrgDashboardRepositorySection() {

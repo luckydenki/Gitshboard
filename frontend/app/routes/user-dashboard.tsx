@@ -3,9 +3,9 @@ import AccountDashboardNavigationSection from "~/components/common/AccountDashbo
 
 import "~/routes/user-dashboard.css";
 import { Outlet, useMatch, useParams } from "react-router";
-import { CommonBackground } from "~/components/common/CommonBackground";
+import CommonBackground from "~/components/common/CommonBackground";
 import { useUserDashboardProfile } from "~/hooks/useUserDashboard";
-import { DashboardLayout } from "~/components/common/AccountDashboard/AccountDashboardLayout";
+import DashboardLayout from "~/components/common/AccountDashboard/AccountDashboardLayout";
 
 // const ThemeColors = {
 //     green: {

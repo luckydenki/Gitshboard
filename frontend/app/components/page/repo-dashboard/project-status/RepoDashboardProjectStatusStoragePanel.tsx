@@ -4,9 +4,13 @@ import type useRepoDashboardProjectStatusPanels from "~/hooks/api/useRepoDashboa
 import { formatSize, makeLineOption } from "~/utils/page/repo-project-status";
 import RepoDashboardProjectStatusChart from "./RepoDashboardProjectStatusChart";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusStoragePanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusStoragePanel({ status }: Props) {
+export default function RepoDashboardProjectStatusStoragePanel({
+    status,
+}: RepoDashboardProjectStatusStoragePanelProps) {
     const { overviewQuery, historyQuery, overview, history, storageHistory, hasStorageHistory } =
         status;
     return (

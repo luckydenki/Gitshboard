@@ -2,9 +2,13 @@ import DashboardPanelLayout from "~/components/common/DashboardPanelLayout";
 import RepoDashboardProjectStatusQueryState from "./RepoDashboardProjectStatusQueryState";
 import type useRepoDashboardProjectStatusPanels from "~/hooks/api/useRepoDashboardProjectStatusPanels";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusFrameworksPanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusFrameworksPanel({ status }: Props) {
+export default function RepoDashboardProjectStatusFrameworksPanel({
+    status,
+}: RepoDashboardProjectStatusFrameworksPanelProps) {
     const { filesQuery, files } = status;
     return (
         <DashboardPanelLayout

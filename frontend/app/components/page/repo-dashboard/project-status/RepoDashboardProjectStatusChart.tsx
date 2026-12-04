@@ -2,9 +2,17 @@ import EChartsReact from "echarts-for-react";
 import type { EChartsOption } from "echarts";
 import type { CSSProperties } from "react";
 
-type Props = { option: EChartsOption; className?: string; style?: CSSProperties };
+type RepoDashboardProjectStatusChartProps = {
+    option: EChartsOption;
+    className?: string;
+    style?: CSSProperties;
+};
 
-export default function RepoDashboardProjectStatusChart({ option, className, style }: Props) {
+export default function RepoDashboardProjectStatusChart({
+    option,
+    className,
+    style,
+}: RepoDashboardProjectStatusChartProps) {
     return (
         <EChartsReact
             option={option}

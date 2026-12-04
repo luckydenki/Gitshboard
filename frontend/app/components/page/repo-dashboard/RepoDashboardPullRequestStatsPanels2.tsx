@@ -1,11 +1,16 @@
 import type { View } from "./RepoDashboardPullRequestStatsSection";
 
+type RepoDashboardPullRequestStatsPanels2Props = Pick<
+    View,
+    "prMetrics" | "mergeMethods" | "barWidths" | "summary"
+>;
+
 export default function RepoDashboardPullRequestStatsPanels2({
     prMetrics,
     mergeMethods,
     barWidths,
     summary,
-}: Pick<View, "prMetrics" | "mergeMethods" | "barWidths" | "summary">) {
+}: RepoDashboardPullRequestStatsPanels2Props) {
     return (
         <>
             <div className="flex w-full min-w-0 flex-wrap gap-4 md:w-full xl:w-full">

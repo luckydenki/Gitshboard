@@ -1,5 +1,15 @@
 import { tv, type VariantProps } from "tailwind-variants";
 
+type DashboardLayoutProps = UserDashboardLayoutProps;
+
+type AccountDashboardProfileSectionLayoutProps = {
+    children: React.ReactNode;
+};
+
+type AccountDashboardProfileArticleLayoutProps = {
+    children: React.ReactNode;
+};
+
 const dashboardLayout_tv = tv({
     base: "relative flex w-full min-w-0 flex-col gap-8 pt-8 pb-8",
     variants: {
@@ -18,22 +28,18 @@ interface UserDashboardLayoutProps {
     children: React.ReactNode;
 }
 
-export const DashboardLayout = ({ dashboardLayouttv, children }: UserDashboardLayoutProps) => {
+export default function DashboardLayout({ dashboardLayouttv, children }: DashboardLayoutProps) {
     return <main className={dashboardLayout_tv(dashboardLayouttv)}>{children}</main>;
-};
+}
 
 export const AccountDashboardProfileSectionLayout = ({
     children,
-}: {
-    children: React.ReactNode;
-}) => {
+}: AccountDashboardProfileSectionLayoutProps) => {
     return <section className="bg-panel min-w-0 px-8 pt-8">{children}</section>;
 };
 
 export const AccountDashboardProfileArticleLayout = ({
     children,
-}: {
-    children: React.ReactNode;
-}) => {
+}: AccountDashboardProfileArticleLayoutProps) => {
     return <article className="flex min-w-0 flex-col gap-6 pb-8">{children}</article>;
 };

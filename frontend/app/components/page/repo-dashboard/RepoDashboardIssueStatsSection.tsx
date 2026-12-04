@@ -8,14 +8,14 @@ import RepoDashboardIssueStatsPanels2 from "./RepoDashboardIssueStatsPanels2";
 
 import { RepoPrIssueMetricRetry, RepoPrIssueMetricSkeleton } from "./RepoPrIssueMetricArticle";
 
-type Props = {
+type RepoDashboardIssueStatsSectionProps = {
     data?: GetRepoIssueStatsData;
     loading?: boolean;
     error?: string;
     onRetry?: () => void;
     popular?: ReactNode;
 };
-function useView({ data, popular }: Props) {
+function useView({ data, popular }: RepoDashboardIssueStatsSectionProps) {
     const stats = data?.stats.value;
     const flow = stats?.flow;
     const weeks = flow?.weeks ?? [];
@@ -112,7 +112,7 @@ function useView({ data, popular }: Props) {
     };
 }
 export type View = ReturnType<typeof useView>;
-export default function RepoDashboardIssueStatsSection(props: Props) {
+export default function RepoDashboardIssueStatsSection(props: RepoDashboardIssueStatsSectionProps) {
     const view = useView(props);
     const { issueTotals } = view;
     const partial = [props.data?.stats, props.data?.milestones].flatMap((metric) =>

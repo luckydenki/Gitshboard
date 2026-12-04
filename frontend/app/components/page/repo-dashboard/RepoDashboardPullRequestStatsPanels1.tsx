@@ -1,12 +1,17 @@
 import type { View } from "./RepoDashboardPullRequestStatsSection";
 
+type RepoDashboardPullRequestStatsPanels1Props = Pick<
+    View,
+    "prTimeline" | "prReviewMetrics" | "prSizes" | "barWidths" | "summary"
+>;
+
 export default function RepoDashboardPullRequestStatsPanels1({
     prTimeline,
     prReviewMetrics,
     prSizes,
     barWidths,
     summary,
-}: Pick<View, "prTimeline" | "prReviewMetrics" | "prSizes" | "barWidths" | "summary">) {
+}: RepoDashboardPullRequestStatsPanels1Props) {
     return (
         <>
             <article className="bg-panel flex w-full flex-col gap-4 rounded-lg border border-gray-300 p-6 md:w-[calc(50%-0.75rem)] xl:w-[calc(33.333333%-1rem)]">

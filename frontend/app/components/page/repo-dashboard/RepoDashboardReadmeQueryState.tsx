@@ -1,9 +1,18 @@
-interface Props {
+type RepoDashboardReadmeSkeletonProps = { content?: boolean };
+
+type RepoDashboardReadmeRetryProps = {
+    content: boolean;
+    onRetry?: () => void;
+};
+
+type RepoDashboardReadmeQueryStateProps = {
     kind: "listLoading" | "listError" | "empty" | "contentLoading" | "contentError";
     onRetry?: () => void;
-}
+};
 
-export const RepoDashboardReadmeSkeleton = ({ content = false }: { content?: boolean }) => (
+export const RepoDashboardReadmeSkeleton = ({
+    content = false,
+}: RepoDashboardReadmeSkeletonProps) => (
     <div
         className={`flex flex-col gap-4 p-8 ${content ? "" : "w-full"}`}
         aria-label={`README ${content ? "내용을" : "목록을"} 불러오는 중`}>
@@ -14,13 +23,7 @@ export const RepoDashboardReadmeSkeleton = ({ content = false }: { content?: boo
     </div>
 );
 
-export const RepoDashboardReadmeRetry = ({
-    content,
-    onRetry,
-}: {
-    content: boolean;
-    onRetry?: () => void;
-}) => (
+export const RepoDashboardReadmeRetry = ({ content, onRetry }: RepoDashboardReadmeRetryProps) => (
     <div
         role="alert"
         className="flex min-h-48 flex-col gap-3 p-8 text-sm text-gray-500">
@@ -40,7 +43,10 @@ export const RepoDashboardReadmeEmpty = () => (
     </p>
 );
 
-export default function RepoDashboardReadmeQueryState({ kind, onRetry }: Props) {
+export default function RepoDashboardReadmeQueryState({
+    kind,
+    onRetry,
+}: RepoDashboardReadmeQueryStateProps) {
     if (kind === "listLoading") return <RepoDashboardReadmeSkeleton />;
     if (kind === "contentLoading") return <RepoDashboardReadmeSkeleton content />;
     if (kind === "listError")

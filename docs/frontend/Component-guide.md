@@ -2,16 +2,14 @@
 
 컴포넌트 구현 또는 수정을 요청할 시 다음과 같은 기본 규칙을 따르세요
 
-
 ## 참고 문서
 
 컴포넌트를 구현하기 위해 `Storybook-guide.md` 와 `CSS-guide.md`를 추가로 숙지한다.
 이미 읽었거나 이해하고 있다면 다시 읽지 말것
 
-
 ## components와 routes 폴더
 
-1. 분리된 컴포넌트는 `/frontend/app/components` 안에, 라우팅된 컴포넌트는 `/frontend/app/routes` 안에 둔다. 
+1. 분리된 컴포넌트는 `/frontend/app/components` 안에, 라우팅된 컴포넌트는 `/frontend/app/routes` 안에 둔다.
 
 2. 컴포넌트는 다음과 같이 분리된다.
 
@@ -21,7 +19,6 @@
 - group : 그룹 컴포넌트, 보통 페이지 컴포넌트를 그루핑해서 사용함
 
 3. routes의 경우, 기본적으로 `routes`바로 아래 작성하지만, 중첩 라우팅의 경우 그 라우팅 경로에 맞춰 `/` 단위로 폴더를 만들어 해당 폴더 안에 라우트 컴포넌트를 넣는다.
-
 
 ## 기본 규칙
 
@@ -35,9 +32,9 @@
 
 5. 순수 함수는 util로 분리하여 작성한다. 하나의 페이지에서만 쓴다면 `/frontend/app/utils/page` 아래에 작성하며, 여러 페이지에서 공통적으로 쓰면 `/frontend/app/utils/common` 아래에 작성한다.
 
-6. 이벤트 핸들러 함수는 컴포넌트 내에 작성하며  명명 규칙은 `On(이벤트)(행동)andler` 
-ex) OnChange에서 발생하는 자동완성 검색 컴포넌트인 경우 `OnChangeSearchHandler` 
-(행동은 예시일 뿐 AutoSearch 이렇게 지어도 상관은 없음. 심지어 그 컴포넌트 내에 발생 가능한 유일한 이벤트라면 행동을 생략해도 된다. 핵심은 어떤 이벤트에서 발생할 핸들러인지 이름으로 알 수 있게 하면 됨)
+6. 이벤트 핸들러 함수는 컴포넌트 내에 작성하며 명명 규칙은 `On(이벤트)(행동)andler`
+   ex) OnChange에서 발생하는 자동완성 검색 컴포넌트인 경우 `OnChangeSearchHandler`
+   (행동은 예시일 뿐 AutoSearch 이렇게 지어도 상관은 없음. 심지어 그 컴포넌트 내에 발생 가능한 유일한 이벤트라면 행동을 생략해도 된다. 핵심은 어떤 이벤트에서 발생할 핸들러인지 이름으로 알 수 있게 하면 됨)
 
 7. 모든 태그는 최대한 시멘틱하게(의미에 맞게) 사용한다. 단, select, option과 같이 디자인에 제한이 될 수 있는 태그는 예외로 한다.
 
@@ -46,7 +43,6 @@ ex) OnChange에서 발생하는 자동완성 검색 컴포넌트인 경우 `OnCh
 9. 모든 라우트 컴포넌트들은 `main` 태그로 시작해야 한다.
 
 10. 모든 라우트 컴포넌트들은 기본적으로 `meta` 태그와 `title`을 작성해야한다.
-
 
 ## 분리 규칙
 
@@ -62,14 +58,13 @@ ex) OnChange에서 발생하는 자동완성 검색 컴포넌트인 경우 `OnCh
 
 5. [기본] Echart로 작성한 차트 UI는 반드시 분리해서 관리한다. EchartOptions는 분리한 컴포넌트 내에서 관리하면 됨.
 
-
 ## 작명 규칙
 
 1. 라우트 컴포넌트는 실제 라우트에 `/`를 제거하고 연결한 느낌으로 만든다. 다만, 동적 라우팅 요소는 네이밍에서 제외
 
 ex) `/user` = `User`
 ex) `/user/repository` = `UserRepository`
-ex) `/user/repository/:repository` = `UserRepository` 
+ex) `/user/repository/:repository` = `UserRepository`
 
 2. 일반적인 컴포넌트는 다음과 같은 작명 규칙을 따른다.
 
@@ -99,9 +94,7 @@ ex) user 페이지에서 유저의 레포지토리 리스트를 보는 경우 `U
 
 11. Echart로 인한 컴포넌트는 차트의 종류에 맞게 suffix를 붙힌다.
 
-11. 공통 컴포넌트 명명 규칙은 일단 유연하게 둔다. 위의 Suffix 컨벤션만 잘 유지하면서 컴포넌트 이름을 붙힐 것
-
-
+12. 공통 컴포넌트 명명 규칙은 일단 유연하게 둔다. 위의 Suffix 컨벤션만 잘 유지하면서 컴포넌트 이름을 붙힐 것
 
 ## 페이지 컴포넌트 그룹핑
 
@@ -112,19 +105,18 @@ ex) user 페이지에서 유저의 레포지토리 리스트를 보는 경우 `U
 - 그룹 객체는 기존 컴포넌트를 import하여 참조하는 방식으로 작성한다.기존 컴포넌트의 구현이나 파일 위치는 변경하지 않는다.
 
 - 하위 도메인이 있으면 중첩 객체로 묶는다.
- 예: `RepoDashboardGroup.ProjectStatus.BranchesPanel`,
+  예: `RepoDashboardGroup.ProjectStatus.BranchesPanel`,
   `UserDashboardGroup.DevelopStyle.HourlyChart`
-  
+
   - 그룹의 프로퍼티 이름에서는 상위 그룹에 이미 표현된 접두사를 제거한다.
-  
+
   - 하위 도메인이 없는 단독 컴포넌트는 페이지 그룹 최상위에 둔다.
-  
+
   - 함께 export된 스켈레톤·로딩·에러·재시도 컴포넌트도 관련 그룹에 포함한다.N 타입과 유틸 함수는 포함하지 않는다.
 
 - 그룹핑만 요청받은 경우 그룹 파일만 작성·수정한다. 별도 요청 없이 기존 사용처의 import나 JSX를 그룹 방식으로 변경하지 않는다.
 
-
-
 ## 기타 사항
- 
-- 모든 컴포넌트의 Prop은 `Props` 로 이름을 짓고 같은 파일 내에서 관리한다.
+
+- 모든 컴포넌트의 props 타입은 `컴포넌트명Props`로 이름을 짓고 같은 파일 내에서 관리한다. 예: `SearchBarProps`, `GitHubBlogPostItemProps`.
+- 한 파일에 여러 컴포넌트가 있으면 각 컴포넌트의 props 타입을 따로 선언한다. 제네릭 컴포넌트도 `컴포넌트명Props<T>` 형식을 따른다.

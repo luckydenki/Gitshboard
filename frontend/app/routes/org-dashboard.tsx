@@ -2,12 +2,12 @@ import { OrgDashboardGroup } from "~/components/page/org-dashboard/group/OrgDash
 import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
 import { useState } from "react";
 import { Outlet, useParams } from "react-router";
-import { CommonBackground } from "~/components/common/CommonBackground";
+import CommonBackground from "~/components/common/CommonBackground";
 
 import AccountDashboardNavigationSection from "~/components/common/AccountDashboard/AccountDashboardNavigationSection";
 
 import useOrgDashboardProfile from "~/hooks/useOrgDashboardProfile";
-import { DashboardLayout } from "~/components/common/AccountDashboard/AccountDashboardLayout";
+import DashboardLayout from "~/components/common/AccountDashboard/AccountDashboardLayout";
 
 export enum EHomeDashboardMenu {
     "최근 활동" = 0,

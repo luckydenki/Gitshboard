@@ -1,5 +1,5 @@
 import { CommunityGroup } from "~/components/page/community/group/Community";
-import { CommonBackground } from "~/components/common/CommonBackground";
+import CommonBackground from "~/components/common/CommonBackground";
 
 export default function Community() {
     return (
