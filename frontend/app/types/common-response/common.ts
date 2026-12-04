@@ -1,3 +1,5 @@
+import z from "zod";
+
 /**
  * 현재 중간자 백엔드에서 프론트엔드로 넘길 때 공통적으로 사용할
  * 응답 타입을 정의하는 인터페이스입니다.
@@ -22,36 +24,12 @@ export interface CommonErrorResponse {
     instance?: string; // 오류가 발생 식별용 인스턴스(URI), 보통 요청 경로를 씀
 }
 
-export type SuccessStatus = 200 | 201 | 202 | 204 | 206 | 207 | 208 | 226;
+// Zod 4 기준
+export const successStatusSchema = z.literal([200, 201, 202, 204, 206, 207, 208, 226]);
+export type SuccessStatus = z.infer<typeof successStatusSchema>;
 
-export type ErrorStatus =
-    | 400
-    | 401
-    | 403
-    | 404
-    | 405
-    | 406
-    | 407
-    | 408
-    | 409
-    | 410
-    | 411
-    | 412
-    | 413
-    | 414
-    | 415
-    | 416
-    | 417
-    | 418
-    | 421
-    | 422
-    | 423
-    | 424
-    | 425
-    | 426
-    | 428
-    | 429
-    | 431
-    | 451
-    | 500
-    | 503;
+export const errorStatusSchema = z.literal([
+    400, 401, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421,
+    422, 423, 424, 425, 426, 428, 429, 431, 451, 500, 503,
+]);
+export type ErrorStatus = z.infer<typeof errorStatusSchema>;
