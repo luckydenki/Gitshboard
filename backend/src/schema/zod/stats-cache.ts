@@ -53,3 +53,10 @@ export const githubCommitActivityCacheSchema = z
         path: ["commitCounts"],
         message: "날짜 배열과 커밋 개수 배열의 길이가 같아야 합니다.",
     }) satisfies z.ZodType<GithubCommitActivity>;
+
+/** 월별 용량의 원본 숫자 문자열. 빈 문자열·NaN·Infinity·음수는 거절합니다. */
+export const diskUsageCacheSchema = z
+    .string()
+    .trim()
+    .min(1)
+    .pipe(z.coerce.number<string>().nonnegative());
