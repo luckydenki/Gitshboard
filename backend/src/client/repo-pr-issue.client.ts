@@ -19,6 +19,11 @@ import type {
     RestReview,
     RestReviewComment,
 } from "../types/github/rest/repo-pr-issue";
+import {
+    GithubGQLGetRepoIssueStatsPageQuerySchema,
+    GithubGQLGetRepoPullClosingIssuesQuerySchema,
+    GithubGQLGetRepoPullTotalsQuerySchema,
+} from "../schema/zod/github/operations.generated";
 
 type Page<T> = { data: T[]; headers: { link?: string } };
 export const repoPrIssueCollectionLimitMs = 40000;
@@ -101,6 +106,7 @@ class GithubRepoPrIssueClient {
                     token,
                     repoIssueStatsPageQuery,
                     { owner, repo, state, after },
+                    GithubGQLGetRepoIssueStatsPageQuerySchema(),
                 );
                 const connection = response.repository?.issues;
                 if (!connection)
@@ -173,6 +179,7 @@ class GithubRepoPrIssueClient {
                 token,
                 repoPullTotalsQuery,
                 { owner, repo },
+                GithubGQLGetRepoPullTotalsQuerySchema(),
             );
             const totals = response.repository;
             if (!totals)
@@ -241,6 +248,7 @@ class GithubRepoPrIssueClient {
                     token,
                     repoPullClosingIssuesQuery,
                     { owner, repo, number, after },
+                    GithubGQLGetRepoPullClosingIssuesQuerySchema(),
                 );
                 const connection = response.repository?.pullRequest?.closingIssuesReferences;
                 if (!connection) break;

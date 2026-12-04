@@ -17,6 +17,11 @@ import type { CommonResponse } from "../types/middlewares/common";
 import type { GetOrgProfileDto } from "../types/response/org-profile";
 import type { GetOrgRepositoriesDto } from "../types/response/org-repositories";
 import CommonError from "../utils/common-error";
+import {
+    GithubGQLGetOrgProfileDetailsQuerySchema,
+    GithubGQLGetOrgProfileMembersQuerySchema,
+    GithubGQLGetOrgPublicRepositoriesQuerySchema,
+} from "../schema/zod/github/operations.generated";
 
 const org_router = Router();
 
@@ -48,6 +53,7 @@ org_router.get("/:login/profile", checkToken, checkUser, async (req: AuthRequest
             req.user?.githubAccessToken,
             githubOrgProfileDetailsQuery,
             variables,
+            GithubGQLGetOrgProfileDetailsQuerySchema(),
         );
         if (!response.organization)
             throw CommonError.create404Error("GitHub 조직을 찾을 수 없습니다.");
@@ -58,6 +64,7 @@ org_router.get("/:login/profile", checkToken, checkUser, async (req: AuthRequest
                 req.user?.githubAccessToken,
                 githubOrgProfileMembersQuery,
                 variables,
+                GithubGQLGetOrgProfileMembersQuerySchema(),
             );
             membersWithRole = members_response.organization?.membersWithRole ?? null;
             console.log("member Role", membersWithRole);
@@ -133,6 +140,7 @@ org_router.get("/:login/repositories", checkToken, checkUser, async (req: AuthRe
                 req.user?.githubAccessToken,
                 githubOrgPublicRepositoriesQuery,
                 variables,
+                GithubGQLGetOrgPublicRepositoriesQuerySchema(),
             );
             if (!response.organization) {
                 throw CommonError.create404Error("GitHub 조직을 찾을 수 없습니다.");

@@ -34,6 +34,13 @@ import type {
 } from "../types/response/user-recent-activity";
 import CommonError from "../utils/common-error";
 import { calculateContributionStreak } from "../utils/contribution-streak";
+import {
+    GithubGQLGetUserDashboardProfileQuerySchema,
+    GithubGQLGetUserPublicRepositoriesQuerySchema,
+    GithubGQLGetUserQuerySchema,
+    GithubGQLGetUserRecentActivityQuerySchema,
+    GithubGQLGetUserRecentCommitsQuerySchema,
+} from "../schema/zod/github/operations.generated";
 
 const user_router = Router();
 
@@ -112,6 +119,7 @@ user_router.get("/userheader", authToken, authUser, async (req: AuthRequest, res
             user.githubAccessToken,
             userHeaderQuery,
             variables,
+            GithubGQLGetUserQuerySchema(),
         );
         if (!userData) {
             return res.status(404).json({
@@ -227,6 +235,7 @@ user_router.get("/:login/profile", checkToken, checkUser, async (req: AuthReques
             req.user?.githubAccessToken,
             userDashboardProfileQuery,
             variables,
+            GithubGQLGetUserDashboardProfileQuerySchema(),
         );
         if (!response.user) {
             throw CommonError.create404Error("GitHub 사용자를 찾을 수 없습니다.");
@@ -286,6 +295,7 @@ user_router.get("/:login/recent-activity", async (req, res) => {
             undefined,
             userRecentActivityQuery,
             variables,
+            GithubGQLGetUserRecentActivityQuerySchema(),
         );
         const { user } = response;
         if (!user) {
@@ -327,6 +337,7 @@ user_router.get("/:login/recent-activity", async (req, res) => {
                 undefined,
                 userRecentCommitsQuery,
                 commitVariables,
+                GithubGQLGetUserRecentCommitsQuerySchema(),
             );
 
             for (const repository of commitResponse.nodes) {
@@ -398,6 +409,7 @@ user_router.get("/:login/repositories", checkToken, checkUser, async (req: AuthR
                 req.user?.githubAccessToken,
                 userPublicRepositoriesQuery,
                 variables,
+                GithubGQLGetUserPublicRepositoriesQuerySchema(),
             );
             if (!response.user) {
                 throw CommonError.create404Error("GitHub 사용자를 찾을 수 없습니다.");

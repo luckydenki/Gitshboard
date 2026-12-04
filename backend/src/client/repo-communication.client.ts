@@ -8,6 +8,10 @@ import type {
     GithubGQLGetCommunicationCommentsQuery as Comments,
     GithubGQLGetCommunicationCommentsQueryVariables as CommentVariables,
 } from "../types/github/graphql/operations.generated";
+import {
+    GithubGQLGetCommunicationCommentsQuerySchema,
+    GithubGQLGetCommunicationDiscussionsQuerySchema,
+} from "../schema/zod/github/operations.generated";
 /** 각 메서드는 한 종류의 GitHub API 페이지를 원본 그대로 반환한다. */
 class GithubRepoCommunicationClient {
     /**
@@ -65,12 +69,22 @@ class GithubRepoCommunicationClient {
 
         function discussions(after?: string): Promise<Discussions> {
             const variables: DiscussionVariables = { owner: owner, name: repo, after };
-            return GithubGraphqlFetch<Discussions>(token, communicationDiscussionsQuery, variables);
+            return GithubGraphqlFetch<Discussions>(
+                token,
+                communicationDiscussionsQuery,
+                variables,
+                GithubGQLGetCommunicationDiscussionsQuerySchema(),
+            );
         }
 
         function comments(id: string, after?: string): Promise<Comments> {
             const variables: CommentVariables = { id, after };
-            return GithubGraphqlFetch<Comments>(token, communicationCommentsQuery, variables);
+            return GithubGraphqlFetch<Comments>(
+                token,
+                communicationCommentsQuery,
+                variables,
+                GithubGQLGetCommunicationCommentsQuerySchema(),
+            );
         }
         return { repository, commits, issues, releases, discussions, comments };
     }

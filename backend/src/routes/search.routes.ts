@@ -14,6 +14,7 @@ import type { GetSearchUsersDto } from "../types/response/search-users";
 import type { GetSearchReposDto } from "../types/response/search-repos";
 import z, { number } from "zod";
 import { searchQuerySchema } from "../schema/zod/search";
+import { GithubGQLGetSearchUsersQuerySchema } from "../schema/zod/github/operations.generated";
 
 const search_router = Router();
 const octokit = new Octokit();
@@ -178,6 +179,7 @@ search_router.get("/users", async (req, res) => {
                 undefined,
                 githubSearchUsersQuery,
                 { ...variables, first },
+                GithubGQLGetSearchUsersQuerySchema(),
             );
             const { search } = cursor_response;
             const { hasNextPage, endCursor } = search.pageInfo;
@@ -203,6 +205,7 @@ search_router.get("/users", async (req, res) => {
             undefined,
             githubSearchUsersQuery,
             variables,
+            GithubGQLGetSearchUsersQuerySchema(),
         );
 
         console.log("response", response);

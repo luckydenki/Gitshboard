@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import { Octokit } from "@octokit/rest";
+import type { ZodType } from "zod";
 import type { GithubReposDto } from "../types/services/repo";
 import CommonError from "../utils/common-error";
 import RepoUtils from "../utils/routes/repo.utils";
@@ -20,13 +21,30 @@ import type {
     GithubGQLGetCommitTimesQuery as GetCommitTimesQuery,
     GithubGQLGetCommitTimesQueryVariables as GetCommitTimesQueryVariables,
 } from "../types/github/graphql/operations.generated";
+import {
+    GithubGQLGetCommitTimesQuerySchema,
+    GithubGQLGetRepoActivityBranchesQuerySchema,
+    GithubGQLGetRepoActivityQuerySchema,
+    GithubGQLGetRepoLanguagesQuerySchema,
+    GithubGQLGetRepositoryDashboardProfileQuerySchema,
+} from "../schema/zod/github/operations.generated";
 dotenv.config();
 
-//이제 옥토킷에서 냅다 던져주는 방식인데, 옥토킷 graphql은 별다른 거 없이 data T와 또는 에러만 던집니다!
+/**
+ * GithubGraphqlFetch: GraphQL의 data 응답을 생성된 Zod 스키마로 검증합니다.
+ * @param githubAccessToken 사용자 토큰. 없으면 PUBLIC_API_TOKEN을 사용합니다.
+ * @param query 실행할 GraphQL 오퍼레이션 문자열.
+ * @param variables 오퍼레이션의 요청 변수.
+ * @param responseSchema 해당 오퍼레이션의 Codegen 응답 스키마.
+ * @returns 검증된 응답. 구조가 잘못되면 ZodError, GitHub 요청 실패 시 원본 오류를 전달합니다.
+ * @example GithubGraphqlFetch(token, userHeaderQuery, { login }, GithubGQLGetUserQuerySchema())
+ * @see src/test/github-graphql-fetch.test.ts
+ */
 export const GithubGraphqlFetch = async <T>(
     githubAccessToken: string | undefined,
     query: string,
     variables: Record<string, unknown>,
+    responseSchema: ZodType<T>,
 ): Promise<T> => {
     const auth = githubAccessToken || process.env.PUBLIC_API_TOKEN;
 
@@ -35,7 +53,8 @@ export const GithubGraphqlFetch = async <T>(
 
     try {
         const octokit = new Octokit({ auth });
-        return await octokit.graphql<T>(query, variables);
+        const response: unknown = await octokit.graphql<unknown>(query, variables);
+        return responseSchema.parse(response);
     } catch (error) {
         const status = error instanceof Error && "status" in error ? error.status : undefined;
         console.error("GraphQL 요청 실패", error);
@@ -78,6 +97,7 @@ class GithubRepoClient {
                 githubAccessToken,
                 repositoryDashboardProfileQuery,
                 variables,
+                GithubGQLGetRepositoryDashboardProfileQuerySchema(),
             );
         } catch (error) {
             if (error instanceof CommonError) throw error;
@@ -97,6 +117,7 @@ class GithubRepoClient {
                 githubAccessToken,
                 githubGetRepoActivityQuery,
                 variables,
+                GithubGQLGetRepoActivityQuerySchema(),
             );
         } catch (error) {
             if (error instanceof CommonError) throw error;
@@ -117,6 +138,7 @@ class GithubRepoClient {
                 githubAccessToken,
                 githubGetRepoActivityBranchesQuery,
                 variables,
+                GithubGQLGetRepoActivityBranchesQuerySchema(),
             );
         } catch (error) {
             if (error instanceof CommonError) throw error;
@@ -163,6 +185,7 @@ class GithubRepoClient {
                 githubAccessToken,
                 repoLanguagesQuery,
                 variables,
+                GithubGQLGetRepoLanguagesQuerySchema(),
             );
             return response.user ? response : null;
         } catch (error) {
@@ -182,6 +205,7 @@ class GithubRepoClient {
                 githubAccessToken,
                 repoCommitTimesQuery,
                 variables,
+                GithubGQLGetCommitTimesQuerySchema(),
             );
             return response.user ? response : null;
         } catch (error) {

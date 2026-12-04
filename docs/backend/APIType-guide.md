@@ -53,7 +53,7 @@ ex)`RepoCommitTimes`처럼 대상을 중심으로 짓고, `GetSearchUsers`처럼
 
 
 - 쿼리·뮤테이션을 추가하거나 변경한 뒤 `backend`에서 `npm run codegen`을 실행합니다. TypeScript 타입은 `src/types/github/graphql/operations.generated.ts`, Zod 스키마는 `src/schema/zod/github/operations.generated.ts`에 함께 생성하며 자동으로 Prettier를 적용합니다.
-- Zod 스키마는 `typescript-validation-schema` 플러그인의 `schema: "zodv4"`, `withOperationType: true` 설정으로 생성합니다. 응답 검증에는 전체 GraphQL 객체 대신 실제 오퍼레이션의 선택 필드로 생성한 `GithubGQL<오퍼레이션명>QuerySchema()` 또는 `MutationSchema()`를 사용합니다.
+- Zod 스키마는 `typescript-validation-schema` 플러그인의 `schema: "zodv4"`, `withOperationType: true` 설정으로 생성합니다. 응답 검증에는 전체 GraphQL 객체 대신 실제 오퍼레이션의 선택 필드로 생성한 `GithubGQL<오퍼레이션명>QuerySchema()` 또는 `MutationSchema()`를 사용합니다. 실제 런타임 검증은 공통 `GithubGraphqlFetch`의 `parse`로 수행합니다.
 - 생성 파일을 직접 수정하지 않습니다. GitHub 커스텀 스칼라의 검증 설정은 `codegen.ts`의 `scalarSchemas`에서 관리합니다. 날짜·URI 등 문자열 스칼라는 문자열 타입만 검사하며 형식까지 검사하지 않습니다.
 - `codegen/operation-validation-schema.cjs`는 원본 플러그인을 호출한 뒤 응답 스키마와 enum·보조 정의만 남깁니다. 현재 플러그인이 생성하는 전체 GitHub 입력 객체 스키마에는 Zod 4 타입 호환 문제가 있어 제외하며, 스키마 본문은 직접 작성하지 않습니다. 이 어댑터가 사용하는 생성 순서를 유지하도록 플러그인을 `0.19.0`으로 고정합니다.
 
@@ -65,7 +65,7 @@ const data = GithubGQLGetUserQuerySchema().parse(rawResponse);
 ```
 
 - 플러그인의 GraphQL 의존성은 `package.json`의 scoped override로 프로젝트의 GraphQL 15와 통일합니다. 의존성 갱신 시 Codegen 생성과 타입 검사를 함께 확인합니다.
-- 호출부에서는 생성된 `*QueryVariables`로 요청 변수를 검사하고, GraphQL 호출 Client 유틸함수 `GithubGraphqlFetch<*Query>()`에 해당 쿼리의 생성 응답 타입을 전달합니다. GitHub 원본 응답 타입은 수기로 정의하지 않으며 생성 파일은 직접 수정하지 않습니다.
+- 호출부에서는 생성된 `*QueryVariables`로 요청 변수의 타입을 확인하고, `GithubGraphqlFetch(token, query, variables, GithubGQL<오퍼레이션명>QuerySchema())`처럼 생성된 응답 스키마를 네 번째 인자로 반드시 전달합니다. 공통 유틸은 Octokit 응답을 `unknown`으로 받은 뒤 `parse`한 결과만 반환합니다. 검증 실패 시 ZodError를 기존 에러 처리 흐름으로 전달하며 GitHub 요청 오류는 원본을 유지합니다. GitHub 원본 응답 타입은 수기로 정의하지 않으며 생성 파일은 직접 수정하지 않습니다.
 - 이런식으로 **GithubGQL** 로 시작하는 타입은 전부 Github API에서 graphql 방식으로 호출하는 타입이구나! 를 알 수 있으면 됨.
 
 

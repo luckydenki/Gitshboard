@@ -2,6 +2,7 @@ import { Octokit } from "@octokit/rest";
 import { GithubGraphqlFetch } from "./repo.client";
 import { repoPopularIssuePageQuery } from "./queries/github/repo-popular-issue-page.query";
 import type { GithubGQLGetRepoPopularIssuePageQuery } from "../types/github/graphql/operations.generated";
+import { GithubGQLGetRepoPopularIssuePageQuerySchema } from "../schema/zod/github/operations.generated";
 
 class GithubRepoPopularIssuesClient {
     /**
@@ -53,6 +54,7 @@ class GithubRepoPopularIssuesClient {
                 token,
                 repoPopularIssuePageQuery,
                 { owner: owner, repo: repo, after },
+                GithubGQLGetRepoPopularIssuePageQuerySchema(),
             );
         }
         return { verifyPublicRepository, openIssues, reactions, graphqlPage };
