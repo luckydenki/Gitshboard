@@ -55,9 +55,11 @@ describe("Redis 읽기 검증", () => {
         expect(await redisRepository.get("svg", z.string())).toBeNull();
         expect(await redisRepository.get("svg", z.string())).toBeNull();
     });
-    it("아직 이전되지 않은 통계 캐시의 기존 호출 방식은 유지한다", async () => {
+    it("통계 객체도 스키마를 전달해 검증한다", async () => {
         mocks.get.mockResolvedValue(JSON.stringify({ total: 3 }));
-        expect(await redisRepository.get<{ total: number }>("stats")).toEqual({ total: 3 });
+        expect(await redisRepository.get("stats", z.object({ total: z.number() }))).toEqual({
+            total: 3,
+        });
     });
 });
 

@@ -10,16 +10,12 @@ import type {
     GetRepoProfileData,
     RepoActivityEvent,
 } from "../types/controllers/repo";
-import {
-    calculateLanguageStats,
-    CommitStats,
-    LanguageStat,
-    calculateCommitStats,
-} from "../utils/stat";
+import { calculateLanguageStats, CommitStats, calculateCommitStats } from "../utils/stat";
 import CommonError from "../utils/common-error";
 import RepoUtils from "../utils/routes/repo.utils";
 import RepoActivityMappers from "../mappers/repo-activity.mappers";
 import RepoActivityProcessors from "../processors/repo-activity.processors";
+import { languageStatsCacheSchema, commitStatsCacheSchema } from "../schema/zod/stats-cache";
 
 const MAX_RECENT_ACTIVITY_EVENTS = 100;
 
@@ -492,8 +488,9 @@ class RepoServices {
     }
 
     public getLanguages = async (githubUsername: string, githubAccessToken: string | undefined) => {
-        const cachedData = await redisRepository.get<LanguageStat[]>(
+        const cachedData = await redisRepository.get(
             createRedisKey(githubUsername, "languages"),
+            languageStatsCacheSchema,
         );
 
         if (cachedData) {
@@ -532,8 +529,9 @@ class RepoServices {
         githubUsername: string,
         githubAccessToken: string | undefined,
     ) => {
-        const cachedData = await redisRepository.get<CommitStats>(
+        const cachedData = await redisRepository.get(
             createRedisKey(githubUsername, "commitTime"),
+            commitStatsCacheSchema,
         );
 
         //없을 경우 cachedData는 null임.
