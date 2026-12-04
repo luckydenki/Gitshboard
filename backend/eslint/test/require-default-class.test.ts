@@ -11,27 +11,47 @@ describe("Controller·Service의 클래스 default export", () => {
             overrideConfigFile: true,
             overrideConfig: [...naming, ...exportsConfig],
         });
-        const [valid] = await eslint.lintText("export default class RepoControllers {}", {
-            filePath: "src/controllers/repo.controllers.ts",
-        });
+        const [valid] = await eslint.lintText(
+            "class RepoControllers {} export default new RepoControllers();",
+            {
+                filePath: "src/controllers/repo.controllers.ts",
+            },
+        );
         expect(valid.messages).toEqual([]);
         const [invalid] = await eslint.lintText("export const data = {};", {
             filePath: "src/services/repo.services.ts",
         });
         expect(invalid.messages.map((message) => message.ruleId)).toEqual([
             "project/require-default-class",
+            "project/require-layer-class",
         ]);
     });
     it.each([
-        ["export default class RepoController {}", 0],
-        ["class RepoController {} export default RepoController;", 0],
+        ["export default class RepoController {}", 1],
+        ["class RepoController {} export default RepoController;", 1],
         ["class RepoController {} export default new RepoController();", 0],
         [
             "class RepoController {} const controller = new RepoController(); export default controller;",
             0,
         ],
-        ["const Controller = class {}; export default Controller;", 0],
-        ["class Controller {} export { Controller as default };", 0],
+        ["const Controller = class {}; export default Controller;", 1],
+        ["class Controller {} export { Controller as default };", 1],
+        ["const Controller = class {}; export default new Controller();", 0],
+        [
+            "class Controller {} const instance = new Controller(); const alias = instance; export default alias;",
+            0,
+        ],
+        ["class Controller {} const alias = Controller; export default alias;", 1],
+        [
+            "class Controller {} const instance = new Controller(); export default instance satisfies Controller;",
+            0,
+        ],
+        [
+            "class Controller {} const instance = new Controller(); export default instance as Controller;",
+            0,
+        ],
+        ["class Controller {} const a = b; const b = a; export default a;", 1],
+        ["import Controller from './controller'; export default new Controller();", 1],
         ["export class Controller {}", 1],
         ["export default function handler() {}", 1],
         ["export default {};", 1],

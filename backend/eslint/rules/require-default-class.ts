@@ -7,7 +7,7 @@ const rule: Rule.RuleModule = {
         schema: [],
         messages: {
             required:
-                "Controller·Service는 이 파일에 정의한 클래스 또는 그 인스턴스를 default export하세요. 예: export default class RepoControllers {} 또는 export default new RepoControllers().",
+                "이 파일에 정의한 클래스의 인스턴스를 default export하세요. 클래스 자체는 내보낼 수 없습니다. 예: const repoService = new RepoServices(); export default repoService;",
         },
     },
     /**
@@ -45,20 +45,6 @@ const rule: Rule.RuleModule = {
 
                     if (statement.type === "ExportDefaultDeclaration") {
                         target = statement.declaration;
-                    } else if (
-                        statement.type === "ExportNamedDeclaration" &&
-                        !statement.source &&
-                        statement.exportKind !== "type"
-                    ) {
-                        for (const specifier of statement.specifiers) {
-                            const name =
-                                specifier.exported.type === "Identifier"
-                                    ? specifier.exported.name
-                                    : specifier.exported.value;
-                            if (name === "default" && specifier.exportKind !== "type") {
-                                target = specifier.local;
-                            }
-                        }
                     }
                 }
 
@@ -73,6 +59,13 @@ const rule: Rule.RuleModule = {
                     seen = new Set<string>(),
                 ): "class" | "instance" | null => {
                     if (!value) return null;
+                    if (
+                        value.type === "TSAsExpression" ||
+                        value.type === "TSSatisfiesExpression" ||
+                        value.type === "TSNonNullExpression" ||
+                        value.type === "TSTypeAssertion"
+                    )
+                        return resolve(value.expression, seen);
                     if (value.type === "ClassDeclaration" || value.type === "ClassExpression")
                         return "class";
                     if (value.type === "Identifier") {
@@ -86,7 +79,7 @@ const rule: Rule.RuleModule = {
                     return null;
                 };
 
-                if (!resolve(target)) {
+                if (resolve(target) !== "instance") {
                     context.report({ node, messageId: "required" });
                 }
             },

@@ -333,6 +333,9 @@ export type TypeScriptESLintRules =
 export type ProjectESLintRules =
     | "project/naming-convention"
     | "project/require-default-class"
+    | "project/inline-named-export"
+    | "project/default-export-last"
+    | "project/require-layer-class"
     | "project/graphql-operation-name"
     | "project/require-graphql-comment"
     | "project/require-route-jsdoc"

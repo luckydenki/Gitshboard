@@ -1,5 +1,8 @@
 import namingConvention from "./rules/naming-convention";
 import requireDefaultClass from "./rules/require-default-class";
+import inlineNamedExport from "./rules/inline-named-export";
+import defaultExportLast from "./rules/default-export-last";
+import requireLayerClass from "./rules/require-layer-class";
 import graphqlOperationName from "./rules/graphql-operation-name";
 import requireGraphqlComment from "./rules/require-graphql-comment";
 import requireRouteJsdoc from "./rules/require-route-jsdoc";
@@ -10,6 +13,9 @@ export default {
     rules: {
         "naming-convention": namingConvention,
         "require-default-class": requireDefaultClass,
+        "inline-named-export": inlineNamedExport,
+        "default-export-last": defaultExportLast,
+        "require-layer-class": requireLayerClass,
         "graphql-operation-name": graphqlOperationName,
         "require-graphql-comment": requireGraphqlComment,
         "require-route-jsdoc": requireRouteJsdoc,
