@@ -2,9 +2,9 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const require = createRequire(resolve("package.json"));
-const { buildSchema, parse } = require("graphql") as typeof import("graphql");
-const { plugin } = require("./codegen/operation-validation-schema.cjs");
+const requirePackage = createRequire(resolve("package.json"));
+const { buildSchema, parse } = requirePackage("graphql") as typeof import("graphql");
+const { plugin } = requirePackage("./codegen/operation-validation-schema.cjs");
 
 describe("GraphQL 응답 스키마 생성 어댑터", () => {
     it("오퍼레이션명의 약어를 플러그인이 변환해도 응답 스키마를 유지한다", async () => {
