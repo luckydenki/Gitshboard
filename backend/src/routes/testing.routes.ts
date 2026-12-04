@@ -84,7 +84,7 @@ testing_router.get("/redis", async (req, res) => {
                 detail: "An error occurred while trying to get a value from Redis. Please check the server logs for more details.",
                 instance: "/api/testing/redis",
             };
-            res.status(500).json({ error: "Failed to get value from Redis", errorResponse });
+            res.status(errorResponse.status).json(errorResponse);
         }
     } catch (err) {
         console.error("Error setting value in Redis:", err);
@@ -97,7 +97,7 @@ testing_router.get("/redis", async (req, res) => {
             instance: "/api/testing/redis",
         };
 
-        res.status(500).json({ error: "Failed to set value in Redis", errorResponse });
+        res.status(errorResponse.status).json(errorResponse);
         return;
     }
 });

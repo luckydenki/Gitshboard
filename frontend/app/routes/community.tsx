@@ -1,5 +1,5 @@
-import { CommonBackground } from "~/components/common/CommonBackground";
-import CommunityMain from "~/components/page/community/CommunityMain";
+import { CommunityGroup } from "~/components/page/community/group/Community";
+import CommonBackground from "~/components/common/CommonBackground";
 
 export default function Community() {
     return (
@@ -11,7 +11,7 @@ export default function Community() {
             />
 
             <CommonBackground />
-            <CommunityMain />
+            <CommunityGroup.Main />
         </>
     );
 }

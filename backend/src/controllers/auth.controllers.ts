@@ -6,7 +6,7 @@ import authService from "../services/auth.services";
 import { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import { redisClient } from "../infra/redis/redisClient";
 
-class AuthController {
+class AuthControllers {
     public check = async (req: AuthRequest, res: Response) => {
         if (req.state === "failed") {
             const response: CommonResponse<string> = {
@@ -112,5 +112,5 @@ class AuthController {
     };
 }
 
-const authController = new AuthController();
+const authController = new AuthControllers();
 export default authController;

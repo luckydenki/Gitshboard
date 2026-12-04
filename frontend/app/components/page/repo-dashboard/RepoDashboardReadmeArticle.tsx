@@ -5,9 +5,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import "github-markdown-css/github-markdown.css";
 import type { GetRepoReadmeContentDto } from "~/types/response/repo-readme";
 
-interface Props {
-    content: GetRepoReadmeContentDto;
-}
+type RepoDashboardReadmeArticleProps = { content: GetRepoReadmeContentDto };
 
 const readmeHtmlSchema = {
     ...defaultSchema,
@@ -18,7 +16,7 @@ const readmeHtmlSchema = {
     },
 };
 
-export default function RepoDashboardReadmeArticle({ content }: Props) {
+export default function RepoDashboardReadmeArticle({ content }: RepoDashboardReadmeArticleProps) {
     const baseUrl = content.htmlUrl.slice(0, content.htmlUrl.lastIndexOf("/") + 1);
     const resolveUrl = (url: string, raw = false) => {
         if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(url)) return url;

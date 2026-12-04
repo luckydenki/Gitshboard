@@ -6,7 +6,7 @@ import {
 } from "~/utils/page/repo-commit-status";
 import RepoCommitStatusQueryState from "./RepoCommitStatusQueryState";
 
-type Props = {
+type RepoCommitStatusRecordsListProps = {
     records?: RepoCommitStatusRecordsDto;
     loading: boolean;
     error: boolean;
@@ -14,7 +14,12 @@ type Props = {
 };
 
 /** 최근 완료된 1년의 커밋 전적 카드 목록을 표시합니다. */
-export default function RepoCommitStatusRecordsList({ records, loading, error, onRetry }: Props) {
+export default function RepoCommitStatusRecordsList({
+    records,
+    loading,
+    error,
+    onRetry,
+}: RepoCommitStatusRecordsListProps) {
     const total = records && completeCommitValue(records.totalCommits);
     const activeDays = records && completeCommitValue(records.activeDays);
     const activeWeeks = records && completeCommitValue(records.activeWeeks);

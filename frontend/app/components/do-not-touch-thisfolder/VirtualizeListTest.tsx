@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+type ListComponentProps = {
+    startidx: number;
+    endidx: number;
+    marginTop?: number;
+};
+
 const datalist = Array.from({ length: 20 }, (_, idx) => {
     return {
         id: idx + 1,
@@ -89,15 +95,7 @@ export default function VirtualizeListTest() {
     }, []);
 
     console.log("start", start);
-    const ListComponent = ({
-        startidx,
-        endidx,
-        marginTop,
-    }: {
-        startidx: number;
-        endidx: number;
-        marginTop?: number;
-    }) => {
+    const ListComponent = ({ startidx, endidx, marginTop }: ListComponentProps) => {
         //endidx가 범위를 벗어나도 slice는 알아서 범위 내로 잘라준다.
         const list = data.slice(startidx, endidx);
 

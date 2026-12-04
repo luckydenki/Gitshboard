@@ -1,10 +1,18 @@
+type AccountDashboardRepositoryStatsItemProps = {
+    label: string;
+    value: string | number | undefined;
+};
+
+type AccountDashboardRepositoryStatsSectionProps = {
+    totalCount: number | string | undefined;
+    totalStars: number | string | undefined;
+    totalForks: number | string | undefined;
+};
+
 export const AccountDashboardRepositoryStatsItem = ({
     label,
     value,
-}: {
-    label: string;
-    value: string | number | undefined;
-}) => {
+}: AccountDashboardRepositoryStatsItemProps) => {
     return (
         <div className="bg-panel flex items-center justify-between rounded-lg p-4">
             <div>{label}</div>
@@ -13,15 +21,11 @@ export const AccountDashboardRepositoryStatsItem = ({
     );
 };
 
-export const AccountDashboardRepositoryStatsSection = ({
+export default function AccountDashboardRepositoryStatsSection({
     totalCount,
     totalStars,
     totalForks,
-}: {
-    totalCount: number | string | undefined;
-    totalStars: number | string | undefined;
-    totalForks: number | string | undefined;
-}) => {
+}: AccountDashboardRepositoryStatsSectionProps) {
     const items = [
         {
             label: "총 레포 수",
@@ -50,4 +54,4 @@ export const AccountDashboardRepositoryStatsSection = ({
             })}
         </div>
     );
-};
+}

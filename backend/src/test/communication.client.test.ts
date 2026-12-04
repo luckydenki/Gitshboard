@@ -12,7 +12,7 @@ describe("weekly contributor commit request", () => {
     const period = { from: "2026-11-17T00:00:00.000Z", to: "2026-11-24T00:00:00.000Z" };
     it("bounds each request and uses the default branch", async () => {
         rest.listCommits.mockResolvedValue({ data: [], headers: {} });
-        await new GithubRepoCommunicationClient("owner", "repo").commits(2, period);
+        await GithubRepoCommunicationClient.forRepository("owner", "repo").commits(2, period);
         expect(rest.listCommits).toHaveBeenCalledWith({
             owner: "owner",
             repo: "repo",
@@ -25,13 +25,13 @@ describe("weekly contributor commit request", () => {
     it("recognizes only the explicit empty-repository conflict as empty", async () => {
         rest.listCommits.mockRejectedValue({ status: 409, message: "Git Repository is empty." });
         await expect(
-            new GithubRepoCommunicationClient("owner", "repo").commits(1, period),
+            GithubRepoCommunicationClient.forRepository("owner", "repo").commits(1, period),
         ).resolves.toEqual({ data: [], headers: {} });
     });
     it("propagates access and rate failures", async () => {
         rest.listCommits.mockRejectedValue({ status: 403, message: "rate limit" });
         await expect(
-            new GithubRepoCommunicationClient("owner", "repo").commits(1, period),
+            GithubRepoCommunicationClient.forRepository("owner", "repo").commits(1, period),
         ).rejects.toMatchObject({ status: 403 });
     });
 });

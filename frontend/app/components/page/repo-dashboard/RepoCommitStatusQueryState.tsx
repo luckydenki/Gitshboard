@@ -1,8 +1,18 @@
 import DashboardPanelLayout from "~/components/common/DashboardPanelLayout";
 import LoadingSpinner from "~/components/common/LoadingSpinner";
 import PanelError from "~/components/common/PanelError";
-type Props = { state: "loading" | "error" | "empty" | "partial"; onRetry?: () => void };
-export default function RepoCommitStatusQueryState({ state, onRetry }: Props) {
+
+type RepoCommitStatusQueryStateProps = {
+    state: "loading" | "error" | "empty" | "partial";
+    onRetry?: () => void;
+};
+
+type RepoCommitStatusErrorProps = Pick<RepoCommitStatusQueryStateProps, "state" | "onRetry">;
+
+export default function RepoCommitStatusQueryState({
+    state,
+    onRetry,
+}: RepoCommitStatusQueryStateProps) {
     return (
         <DashboardPanelLayout title="커밋 현황">
             {state === "loading" ? (
@@ -30,7 +40,7 @@ export const RepoCommitStatusSkeleton = () => (
         />
     </div>
 );
-export const RepoCommitStatusError = ({ state, onRetry }: Pick<Props, "state" | "onRetry">) => (
+export const RepoCommitStatusError = ({ state, onRetry }: RepoCommitStatusErrorProps) => (
     <PanelError
         title={
             state === "partial" ? "커밋 현황의 일부만 수집됐어요" : "커밋 현황을 불러오지 못했어요"

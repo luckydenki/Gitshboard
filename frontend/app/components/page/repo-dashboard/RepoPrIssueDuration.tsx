@@ -1,8 +1,8 @@
 import type { Duration } from "~/types/response/repo-pr-issue";
 
-type Props = { seconds: Duration["medianSeconds"] };
+type RepoPrIssueDurationProps = { seconds: Duration["medianSeconds"] };
 
-export default function RepoPrIssueDuration({ seconds }: Props) {
+export default function RepoPrIssueDuration({ seconds }: RepoPrIssueDurationProps) {
     if (seconds === null) return <>표본 없음</>;
     if (seconds >= 86400)
         return <>{(seconds / 86400).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}일</>;

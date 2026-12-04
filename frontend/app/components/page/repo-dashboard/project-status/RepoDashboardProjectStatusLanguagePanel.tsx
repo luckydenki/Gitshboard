@@ -4,9 +4,13 @@ import type useRepoDashboardProjectStatusPanels from "~/hooks/api/useRepoDashboa
 import { chartColors, formatPercent, makePieOption } from "~/utils/page/repo-project-status";
 import RepoDashboardProjectStatusChart from "./RepoDashboardProjectStatusChart";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusLanguagePanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusLanguagePanel({ status }: Props) {
+export default function RepoDashboardProjectStatusLanguagePanel({
+    status,
+}: RepoDashboardProjectStatusLanguagePanelProps) {
     const { overviewQuery, overview, languageData } = status;
     return (
         <DashboardPanelLayout

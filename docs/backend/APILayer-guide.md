@@ -1,76 +1,81 @@
 # APILAYER GUIDE
 
-이 문서는 API를 생성할 때 로직을 어떻게 레이어를 두고 분할할지에 대한 규칙을 설명합니다.
+API를 생성할 때 각 레이어의 역할과 레이어 별 규칙을 설명함
 
-## 공통 사안
+## 레이어 역할
 
-1. 백엔드 레이어는 크게 `routes` `controllers` `services` `client` `repository` `util` `processor` `mapper` 로 나뉩니다.
+1. 백엔드 레이어는 크게 `routes` `controllers` `services` `client` `repository` `utils` `processors` `mappers` 로 나뉨
+2. `routes`는 라우팅을 담당함. 미들웨어의 흐름과 최종적으로는 controller로직을 넣음.
+3. `controllers`는 요청을 받고 쿼리나 파라미터를 검증함. 그리고 최종 응답 또는 에러를 담당함
+4. `services`는 서비스 로직을 수행하고 응답이 될 **데이터**를 내려보내는 역할을 담당
+5. `client`는 외부 서비스, 외부 시스템 API와 교류하는 로직을 수행.
+6. `repository`는 우리 서비스의 DB나 저장소와 교류하는 로직을 수행함.
+7. `mappers`는 데이터 매핑을 담당. 원천 데이터를 다른 명칭 또는 다른 속성으로 바꿔서 우리 서비스 계약에 맞게 바꿔야 하는 경우에 사용함.
+8. `processors`는 원천 데이터를 바탕으로 유도 데이터, 계산 데이터를 만들어야 하는 경우 담당함.
+9. `utils`은 유틸리티 성격으로 사용되는 함수들 또는 특정 도메인에서 자주 쓰는 일반적인 순수 함수들을 모아놓음
 
-2. routes는 라우팅만 담당합니다. 미들웨어의 흐름과 최종적으로는 controller로직을 넣습니다.
+## 레이어 공통 규칙
 
-3. controller는 요청을 받고 응답을 수행하는 역할만 담당합니다. 
-    - 요청이라는 것은 req.query를 통해 쿼리를 바깥으로 꺼내는 것까지 의미합니다.
-    - 응답이라는 것은 정상 응답 및 에러 처리를 의미합니다.
+1. 각 레이어의 파일명은 (도메인).(레이어).ts 로 작성함
+ ex) user의 controllers 레이어 파일명 : `user.controllers.ts`
+2. 각 레이어의 폴더는 src 아래에 레이어명을 달고 있는 폴더가 있으니 그 폴더 아래에 작성하면 됨 없으면 만들고
+ ex) controllers를 작성해야 하는 경로는 `/backend/src/controllers`
+3. `export`  문은 함수 모듈,  타입,  상수와 변수,  Enum을 익스포트 시킬 때 사용하며 즉각적으로 사용한다. 클래스의 경우 5번의 지시를 따른다.  
+ ex)
 
-4. service는 실제 서비스 로직을 구현하고 수행하여 응답을 만드는 게 아닌 응답이 될 **데이터**를 내려보내는 역할을 담당합니다.
+```ts
+const a = 3;
+const b = 4;
+export { a, b }; //(x)
+```
 
-5. client는 외부 서비스, 외부 시스템 API와 교류하는 로직을 수행합니다. 응답을 서비스에서 필요로 하는 형태로 가공할 수 있습니다 (가공 허용 범위는 아래 참고)
+```ts
+export const a = 3; //(o)
+export const b = 4; //(o)
+```
 
-6. repository는 우리 서비스의 DB나 저장소와 교류하는 로직을 수행합니다. 응답을 서비스에서 필요로 하는 형태로 가공할 수 있습니다 (가공 허용 범위는 아래 참고)
+4. routes와 utils를 제외한 모든 계층은 클래스로 작성해야 하며, 하나의 파일에는 하나의 클래스만 존재해야 한다.
+5. 지시가 없으면 클래스의 export는 객체를 생성하여 그것을 `export default` 시킴으로서 싱글턴 처럼 구현한다. 따라서 `export default`는 항상 아래에 작성하게 된다.
 
-7. mapper는 말 그대로 데이터 매핑을 담당합니다. 원천 데이터를 다른 명칭 또는 다른 속성으로 바꿔서 우리 서비스 계약에 맞게 바꿔야 하는 경우에 사용합니다.
+```ts
+class RepoServices{
+   ...
+}
 
-8. process는 원천 데이터를 바탕으로 유도 데이터, 계산 데이터를 만들어야 하는 경우 담당합니다. 
+const repoService = new RepoServices();
+export default repoService;
+```
 
-9. util은 로직을 짜며 다음 부류들을 분리할 때 씁니다. 이곳 저곳에서 유틸리티 성격으로 사용되는 함수들 또는 특정 도메인에서 자주 쓰는 일반적인 순수 함수들을 모아놓습니다. 보통 검증 함수들도 여기에 놓습니다. (추후 zod 도입으로 이 정책은 바뀔 예정)
+6. 클래스명은 `도메인`+`레이어명`으로 작성한다.
+
+## 세부 레이어 별 규칙
+
+### utils
+
+1. 특정 도메인 안에서만 존재하는 유틸 함수는 `/backend/src/utils/routes` 폴더 아래에 도메인 별로 모아두고, 클래스로 작성할 것
+2. 특정 도메인을 떠나서 범용적으로 쓰이는 함수라면 `/backend/src/utils/common` 아래에 작성하고 클래스가 아닌 모듈 함수로 관리할 것
+
+### utils, mappers, processors 공통 규칙
+
+1. 해당 레이어들의 함수는 순수 함수여야 함.
+2. 해당 레이어들의 함수는 jsdoc 형태의 설명을 추가할 것
+
+### client, repository
+
+1. 해당 계층은 하나의 메서드는 하나의 api 또는 하나의 쿼리만 수행하며, 반환된 응답 또는 쿼리 결과를 그대로 반환한다.
+2. client의 클래스명은 github api의 경우 `Github`+(도메인)+`Client` 라고 이름을 지음
+
+### controllers, services
+
+- Controller, Service의 도메인 단위는 라우터 파일을 기준으로 한다. 하위 기능을 별도 Controller, Service로 분리하려면 먼저 사용자와 협의해야 한다.
+  - 단 기존에 이미 분리된 Controller·Service의 통합 또는 재분리는 별도 지시 없이 수행하지 않는다.
+- 해당 레이어의 메서드명은 수행 의도에 따라 다음과 같이 이름을 짓는다.
+  - 조회 : get + API엔드포인트, ex: GET api/users =&gt; getUsers
+  - 생성 : create + API 엔드포인트 , ex: POST api/users/comment =&gt; createUsersComment
+  - 삭제 : delete + API 엔드포인트, ex : DELETE api/repos =&gt; deleteRepos
+  - 수정 : update + API 엔드포인트 , ex: PATCH api/users/comment =&gt; updateUsersComment
+  - CRUD 로 분류 불가능한 api는 사용자와 논의를 반드시 한 뒤 개설할 것
 
 
-## 분리 규칙
 
-### 주 레이어
-
-일반적인 흐름은 `routes` -> `controllers` -> `services` -> `client`/`repository` 로 나뉩니다.
-
-1. routes는 controllers를 호출하고 더 이상 무언가를 하지 마세요
-
-2. controllers의 책임은 필요한 파라미터를 가져오고, 최종 에러와 응답을 호출하며 필요한 서비스를 호출하는 작업만 수행하면 됩니다.
-
-3. services는 controllers에 담을 수 없는 나머지 실제 서비스 로직들이 들어가면 됩니다.
-
-4. controllers와 services의 이름은 route의 도메인을 따서 만듭니다. 예를 들어, routes 파일 이름이 `repo.routes.ts`라면
-controllers는 `repo.controllers.ts` services는 `repo.services.ts`입니다.
-
-5. controllers와 services는 클래스로 만들고, `export default` 문법으로 모듈을 export 시키세요. 클래스명은 `도메인명`+Controllers 또는 `도메인명`+Services 로 짓습니다.
-
-6. client는 주로 github, 또는 우리 서버 db가 아닌 외부 api를 호출하는 로직을 담습니다. 이 프로젝트는 주로 github api를 다루고 있으니 github api 호출 관련 로직을 분리할 때 쓰면 됩니다.
-
-7. client 로직은 다음을 지켜야 합니다.
-- 하나의 client 메서드는 하나의 api만 호출한다.
-- 하나의 client 메서드는 반환된 api의 응답을 그대로 반환한다.
-- 하나의 client 메서드에서 발생한 에러 또한 CommonErrorResponse 형태로 바꿔 반환한다.
-- grpahql 은 `GithubGraphqlFetch<T>` 함수로 호출하고, REST는 `ocktokit`으로 호출한다.
-
-8. client의 클래스명은 github api의 경우 `Github(도메인)Client` 라고 이름을 지으세요. 
-
-9. 발생 가능한 에러는 그 위치에서 바로바로 `CommonErrorResponse`를 만들어서 throw 시키세요. 단, 하위 계층에서 이미 만들어 준 CommonErrorResponse가 있다면 이를 재가공하지말고 그냥 그대로 throw 시켜주세요. 즉 그 계층에서 생길 수 있는 에러만 추가해서 CommonErrorResponse로 바꾸시면 됩니다.이후 최종 에러 응답 처리는 Controller에서 책임지면 됩니다.
-
-
-### 부가 레이어
-
-부가적인 레이어는 `utils`, `mapper`, `process`로 나뉩니다. 필요할 때 주 레이어에서 갖다 쓰는 방식입니다.
-
-- 해당 레이어들의 함수는 각 함수가 무슨 동작을 하고 어떤 파라미터를 받고 어떤 걸 반환하는지 설명 주석을 추가해야 합니다.
-- 해당 레이어들의 함수는 순수 함수여야 합니다.
-- 해당 레이어들의 함수는 클래스 멤버 메서드인 경우 public static으로 작성해서 호출하세요
-
-1. `util`은 말 그대로 구현 중 반복 사용되는 유틸리티 로직, 조건 확인을 위한 정규식 등을 모아둡니다.
-- 특정 도메인 안에서만 존재하는 함수라면 `/backend/src/utils/routes` 폴더 아래에 도메인 별로 모아두고, 해당 `도메인+Utils`로 클래스로 관리하세요. 파일명은 `(도메인명).utils.ts`입니다.
-- 특정 도메인을 떠나서 범용적으로 쓰이는 함수라면 `/backend/src/utils/common` 아래에 작성하고 이건 클래스로 관리하지말고 그냥 모듈 하나하나로 관리하세요
-
-2, `mapper`는 원천 데이터를 우리 서비스가 사용하는 규격에 맞게 바꿔야 할 때 사용합니다.
-- 데이터를 다른 속성으로 바꾸거나, 아니면 다른 방식으로 전환하는 수준에서는 mapping 을 사용합니다.
-- `(도메인명).mapper.ts`으로 `Mapper`라는 Suffix를 붙혀 클래스를 만드세요
-
-3. `process`는 원천 데이터를 다른 의미를 가진 데이터로 바꾸는 로직을 모아둡니다.
-- 예를 들어 커밋 합산, 가장 많이 커밋한 날 등 직접 얻을 수 없고 계산을 통해 유도해야 하는 데이터들을 계산합니다.
-- `(도메인명).process.ts`으로 `Process`라는 Suffix를 붙혀 클래스를 만드세요
+&nbsp;

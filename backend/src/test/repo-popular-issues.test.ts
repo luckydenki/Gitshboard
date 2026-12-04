@@ -11,7 +11,7 @@ vi.mock("@octokit/rest", () => ({
         };
     },
 }));
-import { getRepoPopularIssues } from "../controllers/repo-popular-issues.controllers";
+import repoPopularIssuesController from "../controllers/repo-popular-issues.controllers";
 const request = { params: { owner: "owner", repo: "repo" }, query: {} } as unknown as AuthRequest;
 const issue = {
     number: 1,
@@ -35,7 +35,7 @@ describe("인기 Issue API", () => {
             data: [{ created_at: "2026-01-02T00:00:00Z", content: "-1" }],
         });
         const res = { set: vi.fn(), json: vi.fn() } as unknown as Response;
-        await getRepoPopularIssues(request, res);
+        await repoPopularIssuesController.getRepoPopularIssues(request, res);
         expect(res.json).toHaveBeenCalledWith(
             expect.objectContaining({
                 data: expect.objectContaining({
@@ -57,7 +57,7 @@ describe("인기 Issue API", () => {
         api.issues.mockResolvedValue({ data: [issue] });
         api.reactions.mockResolvedValue({ data: [] });
         const res = { set: vi.fn(), json: vi.fn() } as unknown as Response;
-        await getRepoPopularIssues(request, res);
+        await repoPopularIssuesController.getRepoPopularIssues(request, res);
         expect(res.json).toHaveBeenCalledWith(
             expect.objectContaining({
                 data: expect.objectContaining({ status: "partial", issues: null }),
@@ -84,7 +84,7 @@ describe("인기 Issue API", () => {
             .mockResolvedValueOnce({ data: low, headers: { link: '<next>; rel="next"' } })
             .mockResolvedValueOnce({ data: [high], headers: {} });
         const res = { set: vi.fn(), json: vi.fn() } as unknown as Response;
-        await getRepoPopularIssues(request, res);
+        await repoPopularIssuesController.getRepoPopularIssues(request, res);
         const result = vi.mocked(res.json).mock.calls[0][0];
         expect(result.data.status).toBe("complete");
         expect(result.data.issues).toHaveLength(5);
@@ -95,7 +95,7 @@ describe("인기 Issue API", () => {
         vi.stubEnv("PUBLIC_API_TOKEN", "fixture-token");
         api.repo.mockResolvedValue({ data: { private: true } });
         const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as unknown as Response;
-        await getRepoPopularIssues(request, res);
+        await repoPopularIssuesController.getRepoPopularIssues(request, res);
         expect(res.status).toHaveBeenCalledWith(404);
         expect(api.issues).not.toHaveBeenCalled();
     });

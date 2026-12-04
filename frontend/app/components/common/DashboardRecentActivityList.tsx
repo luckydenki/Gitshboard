@@ -1,5 +1,11 @@
 import { FiAlertCircle, FiGitCommit, FiGitPullRequest } from "react-icons/fi";
 
+type DashboardRecentActivityItemProps = { event: DashboardActivityEvent };
+
+type DashboardRecentActivityListProps = {
+    events: readonly DashboardActivityEvent[];
+};
+
 export interface DashboardActivityEvent {
     id: string;
     type: "commit" | "pull-request" | "issue";
@@ -13,7 +19,7 @@ export interface DashboardActivityEvent {
     url?: string;
 }
 
-export const DashboardRecentActivityItem = ({ event }: { event: DashboardActivityEvent }) => {
+export const DashboardRecentActivityItem = ({ event }: DashboardRecentActivityItemProps) => {
     const Icon =
         event.type === "commit"
             ? FiGitCommit
@@ -58,11 +64,7 @@ export const DashboardRecentActivityItem = ({ event }: { event: DashboardActivit
     );
 };
 
-export default function DashboardRecentActivityList({
-    events,
-}: {
-    events: readonly DashboardActivityEvent[];
-}) {
+export default function DashboardRecentActivityList({ events }: DashboardRecentActivityListProps) {
     return (
         <ol className="flex flex-col divide-y divide-gray-300">
             {events.length === 0 ? (

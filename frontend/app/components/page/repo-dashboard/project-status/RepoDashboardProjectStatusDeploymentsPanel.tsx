@@ -3,9 +3,13 @@ import RepoDashboardProjectStatusQueryState from "./RepoDashboardProjectStatusQu
 import type useRepoDashboardProjectStatusPanels from "~/hooks/api/useRepoDashboardProjectStatusPanels";
 import { formatCount, formatPercent } from "~/utils/page/repo-project-status";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusDeploymentsPanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusDeploymentsPanel({ status }: Props) {
+export default function RepoDashboardProjectStatusDeploymentsPanel({
+    status,
+}: RepoDashboardProjectStatusDeploymentsPanelProps) {
     const { deploymentsQuery, deployments } = status;
     return (
         <DashboardPanelLayout
