@@ -4,7 +4,7 @@
     "description": "",
     "main": "index.js",
     "scripts": {
-        "test": "vitest run",
+        "test": "vitest run && npm run linter",
         "test:watch": "vitest",
         "start": "node dist/app.js",
         "build": "tsc",
