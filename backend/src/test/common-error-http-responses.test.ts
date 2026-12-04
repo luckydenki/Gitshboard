@@ -89,7 +89,7 @@ describe("HTTP 공통 에러 응답", () => {
         } as unknown as Response;
         if (scenario === "auth") await routeHandler(auth)(request, response);
         else if (scenario === "blog") {
-            mocks.get.mockRejectedValue(error);
+            vi.stubGlobal("fetch", vi.fn().mockRejectedValue(error));
             await routeHandler(blog, "/blog/thumbnails")(request, response);
         } else if (scenario === "redis-set" || scenario === "redis-get") {
             (scenario === "redis-set" ? mocks.set : mocks.get).mockRejectedValue(error);

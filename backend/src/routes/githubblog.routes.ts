@@ -3,6 +3,13 @@ import { CommonErrorResponse, CommonResponse } from "../types/middlewares/common
 import CommonError from "../utils/common-error";
 import Parser from "rss-parser";
 import { redisClient } from "../infra/redis/redisClient";
+import redisRepository from "../repository/redis.repository";
+import {
+    githubBlogChangelogCacheSchema,
+    githubBlogPostsCacheSchema,
+    githubBlogThumbnailsCacheSchema,
+    type BlogThumbnail,
+} from "../schema/zod/githubblog";
 
 const githubblog_router = Router();
 
@@ -31,13 +38,16 @@ githubblog_router.get("/health", (req, res) => {
  */
 githubblog_router.get("/changelog", async (req, res) => {
     try {
-        const cached_changelogs = await redisClient.get("githubblog:changelog");
+        const cached_changelogs = await redisRepository.get(
+            "githubblog:changelog",
+            githubBlogChangelogCacheSchema,
+        );
 
         if (cached_changelogs) {
             const commonResponse: CommonResponse<typeof cached_changelogs> = {
                 success: true,
                 status: 200,
-                data: JSON.parse(cached_changelogs),
+                data: cached_changelogs,
             };
 
             console.log("[/gibhubblog/changelog] hit");
@@ -111,12 +121,15 @@ githubblog_router.get("/changelog", async (req, res) => {
  */
 githubblog_router.get("/blog", async (req, res) => {
     try {
-        const cached_blogposts = await redisClient.get("githubblog:blogposts");
+        const cached_blogposts = await redisRepository.get(
+            "githubblog:blogposts",
+            githubBlogPostsCacheSchema,
+        );
         if (cached_blogposts) {
             const commonResponse: CommonResponse<typeof cached_blogposts> = {
                 status: 200,
                 success: true,
-                data: JSON.parse(cached_blogposts),
+                data: cached_blogposts,
             };
             res.json(commonResponse);
             return;
@@ -200,21 +213,20 @@ interface WordPressBlogPost {
         "wp:featuredmedia"?: WordPressFeaturedMedia[];
     };
 }
-interface BlogThumbnail {
-    url: string;
-    thumbnailUrl: string | null; //derived
-}
 
 /** 캐시 또는 GitHub 블로그에서 최근 게시물의 링크와 썸네일을 조회합니다. */
 githubblog_router.get("/blog/thumbnails", async (req, res) => {
     try {
-        const cached_thumbnails = await redisClient.get("githubblog:thumbnails");
+        const cached_thumbnails = await redisRepository.get(
+            "githubblog:thumbnails",
+            githubBlogThumbnailsCacheSchema,
+        );
 
         if (cached_thumbnails) {
             const commonResponse: CommonResponse<typeof cached_thumbnails> = {
                 status: 200,
                 success: true,
-                data: JSON.parse(cached_thumbnails),
+                data: cached_thumbnails,
             };
             res.json(commonResponse);
             return;
