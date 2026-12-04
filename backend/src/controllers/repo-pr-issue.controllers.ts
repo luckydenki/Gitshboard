@@ -28,7 +28,7 @@ class RepoPrIssueControllers {
             }
             const location = { ...paramsResult.data, timezone: timezoneResult.data };
             const accessToken = req.user?.githubAccessToken ?? process.env.PUBLIC_API_TOKEN;
-            const service = new RepoPrIssueServices(
+            const service = RepoPrIssueServices.forRepository(
                 location.owner,
                 location.repo,
                 location.timezone,

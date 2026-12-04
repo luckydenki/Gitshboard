@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { rankPopularIssues } from "../processors/repo-popular-issues.processors";
+import RepoPopularIssuesProcessors from "../processors/repo-popular-issues.processors";
 
 it("동점은 반응, 댓글, 번호 순으로 결정하고 최고 5개만 반환한다", () => {
     const issue = {
@@ -16,7 +16,9 @@ it("동점은 반응, 댓글, 번호 순으로 결정하고 최고 5개만 반�
         { ...issue, number: 6, score: 3, reactions: 0, comments: 0 },
         { ...issue, number: 7, score: 1, reactions: 0, comments: 0 },
     ];
-    expect(rankPopularIssues(input).map((row) => row.number)).toEqual([6, 5, 4, 2, 3]);
+    expect(RepoPopularIssuesProcessors.rankPopularIssues(input).map((row) => row.number)).toEqual([
+        6, 5, 4, 2, 3,
+    ]);
     expect(input[0].number).toBe(3);
-    expect(rankPopularIssues([])).toEqual([]);
+    expect(RepoPopularIssuesProcessors.rankPopularIssues([])).toEqual([]);
 });

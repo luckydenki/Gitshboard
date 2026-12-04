@@ -18,9 +18,7 @@ vi.mock("../controllers/auth.controllers", () => ({
     default: { check: vi.fn(), getGithubUser: vi.fn(), logoutUser: vi.fn() },
 }));
 vi.mock("../controllers/user-develop-style.controllers", () => ({
-    default: class {
-        getOverview = vi.fn();
-    },
+    default: { getOverview: vi.fn() },
 }));
 vi.mock("../client/repo.client", () => ({ GithubGraphqlFetch: vi.fn() }));
 vi.mock("@octokit/rest", () => ({ Octokit: class {} }));
@@ -103,7 +101,7 @@ describe("HTTP 공통 에러 응답", () => {
             mocks.contribution.mockRejectedValue(error);
             await contribution.getCommitActivity(
                 scenario === "contribution-invalid"
-                    ? ({ ...request, params: { login: "" } } as AuthRequest)
+                    ? ({ ...request, params: { login: "" } } as unknown as AuthRequest)
                     : request,
                 response,
             );

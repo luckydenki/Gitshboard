@@ -17,7 +17,7 @@ function hasNextPage(link?: string): boolean {
 
 class RepoProjectHistoryServices {
     private async getAuthorizedRepository(
-        client: GithubRepoProjectHistoryClient,
+        client: ReturnType<typeof GithubRepoProjectHistoryClient.withToken>,
         owner: string,
         repo: string,
         token?: string,
@@ -41,7 +41,7 @@ class RepoProjectHistoryServices {
         repo: string,
         token?: string,
     ): Promise<GetRepoProjectHistoryData> {
-        const client = new GithubRepoProjectHistoryClient(token);
+        const client = GithubRepoProjectHistoryClient.withToken(token);
         const metadata = await this.getAuthorizedRepository(client, owner, repo, token);
         const months = RepoProjectHistoryProcessors.completedMonths(new Date());
         const isPublic = metadata.visibility === "public";
@@ -104,7 +104,7 @@ class RepoProjectHistoryServices {
         repo: string,
         token?: string,
     ): Promise<GetRepoProjectParticipationData> {
-        const client = new GithubRepoProjectHistoryClient(token);
+        const client = GithubRepoProjectHistoryClient.withToken(token);
         const metadata = await this.getAuthorizedRepository(client, owner, repo, token);
         const months = RepoProjectHistoryProcessors.completedMonths(new Date());
         const canonicalOwner = metadata.owner.login;
@@ -131,7 +131,7 @@ class RepoProjectHistoryServices {
     }
 
     private async getWorkItemAuthors(
-        client: GithubRepoProjectHistoryClient,
+        client: ReturnType<typeof GithubRepoProjectHistoryClient.withToken>,
         owner: string,
         repo: string,
         months: HistoryMonth[],
@@ -156,7 +156,7 @@ class RepoProjectHistoryServices {
     }
 
     private async getCommitAuthors(
-        client: GithubRepoProjectHistoryClient,
+        client: ReturnType<typeof GithubRepoProjectHistoryClient.withToken>,
         owner: string,
         repo: string,
         branch: string,

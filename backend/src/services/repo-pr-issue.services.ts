@@ -9,145 +9,155 @@ import type {
     Metric,
 } from "../types/controllers/repo-pr-issue";
 import { issueStats, percent } from "../utils/repo-pr-issue";
-import { collectPullDetails } from "./repo-pull-request.collection";
-import {
-    chooseMilestones,
-    collectCohort,
-    summarizeMilestone,
-    summarizePullDetails,
-    summarizePullOverview,
-} from "../processors/repo-pr-issue.processors";
+import RepoPullRequestCollection from "./repo-pull-request.collection";
+import RepoPrIssueProcessors from "../processors/repo-pr-issue.processors";
 
-export default class RepoPrIssueServices {
-    private readonly client: GithubRepoPrIssueClient;
-    private readonly basis: DashboardPeriod;
-    private readonly deadline = Date.now() + repoPrIssueCollectionLimitMs;
-
-    constructor(
+class RepoPrIssueServices {
+    /**
+     * forRepository: Creates a request-local session without mutating the shared instance.
+     * @param owner Request owner; captured only by this session.
+     * @param repo Request repo; captured only by this session.
+     * @param timezone Request timezone; captured only by this session.
+     * @param token Request token; captured only by this session.
+     * @param publicOnly Request publicOnly; captured only by this session.
+     * @returns Methods bound to this request and its original collection deadline.
+     * @example instance.forRepository(owner, repo, timezone, token, publicOnly)
+     * @see src/test/layer-request-isolation.test.ts
+     */
+    public forRepository(
         owner: string,
         repo: string,
         timezone: string,
-        private readonly token?: string,
-        private readonly publicOnly = false,
+        token?: string,
+        publicOnly = false,
     ) {
-        this.client = new GithubRepoPrIssueClient(owner, repo, token);
+        const deadline = Date.now() + repoPrIssueCollectionLimitMs;
+        const client: ReturnType<typeof GithubRepoPrIssueClient.forRepository> =
+            GithubRepoPrIssueClient.forRepository(owner, repo, token);
         const asOf = new Date().toISOString();
         const today = RepoCommitStatusProcessors.localParts(asOf, timezone).date;
         const { from, to } = RepoCommitStatusProcessors.daysPeriod(today, 28, timezone);
-        this.basis = { asOf, timezone, period: { from, to } };
-    }
+        const basis: DashboardPeriod = { asOf, timezone, period: { from, to } };
 
-    private complete<T>(value: T): Metric<T> {
-        return { status: "complete", value };
-    }
+        function completeMetric<T>(value: T): Metric<T> {
+            return { status: "complete", value };
+        }
 
-    private partial<T>(reason = "모든 페이지를 수집하지 못했습니다."): Metric<T> {
-        return { status: "partial", value: null, reason };
-    }
+        function partialMetric<T>(reason = "모든 페이지를 수집하지 못했습니다."): Metric<T> {
+            return { status: "partial", value: null, reason };
+        }
 
-    private unavailable<T>(reason: string): Metric<T> {
-        return { status: "unavailable", value: null, reason };
-    }
+        function unavailableMetric<T>(reason: string): Metric<T> {
+            return { status: "unavailable", value: null, reason };
+        }
 
-    public async issues(): Promise<GetRepoIssueStatsData> {
-        if (this.publicOnly) await this.client.verifyPublicRepository();
-        const [issues, milestones] = await Promise.all([
-            this.client.issueStatsPages(),
-            this.getMilestones().catch(() =>
-                this.unavailable<NonNullable<GetRepoIssueStatsData["milestones"]["value"]>>(
-                    "마일스톤을 조회할 수 없습니다.",
+        async function issues(): Promise<GetRepoIssueStatsData> {
+            if (publicOnly) await client.verifyPublicRepository();
+            const [issues, milestones] = await Promise.all([
+                client.issueStatsPages(),
+                getMilestones().catch(() =>
+                    unavailableMetric<NonNullable<GetRepoIssueStatsData["milestones"]["value"]>>(
+                        "마일스톤을 조회할 수 없습니다.",
+                    ),
                 ),
-            ),
-        ]);
-        return {
-            ...this.basis,
-            stats: issues.complete
-                ? this.complete(issueStats(issues.items, this.basis))
-                : this.partial(),
-            milestones,
-        };
-    }
+            ]);
+            return {
+                ...basis,
+                stats: issues.complete
+                    ? completeMetric(issueStats(issues.items, basis))
+                    : partialMetric(),
+                milestones,
+            };
+        }
 
-    private async getMilestones(): Promise<GetRepoIssueStatsData["milestones"]> {
-        const { complete, items } = await this.client.milestones();
-        if (!complete) return this.partial();
-        const chosen = chooseMilestones(items);
-        const rows = await Promise.allSettled(
-            chosen.map(async (item) => {
-                const source = await this.client.issues(item.number);
-                if (!source.complete) return null;
-                return summarizeMilestone(item, source.items);
-            }),
-        );
-        const known = rows.flatMap((row) =>
-            row.status === "fulfilled" && row.value ? [row.value] : [],
-        );
-        return known.length === chosen.length ? this.complete(known) : this.partial();
-    }
+        async function getMilestones(): Promise<GetRepoIssueStatsData["milestones"]> {
+            const { complete, items } = await client.milestones();
+            if (!complete) return partialMetric();
+            const chosen = RepoPrIssueProcessors.chooseMilestones(items);
+            const rows = await Promise.allSettled(
+                chosen.map(async (item) => {
+                    const source = await client.issues(item.number);
+                    if (!source.complete) return null;
+                    return RepoPrIssueProcessors.summarizeMilestone(item, source.items);
+                }),
+            );
+            const known = rows.flatMap((row) =>
+                row.status === "fulfilled" && row.value ? [row.value] : [],
+            );
+            return known.length === chosen.length ? completeMetric(known) : partialMetric();
+        }
 
-    public async pullRequests(): Promise<GetRepoPullRequestStatsData> {
-        if (this.publicOnly) await this.client.verifyPublicRepository();
-        const { from } = this.basis.period;
-        const fromTime = Date.parse(from);
+        async function pullRequests(): Promise<GetRepoPullRequestStatsData> {
+            if (publicOnly) await client.verifyPublicRepository();
+            const { from } = basis.period;
+            const fromTime = Date.parse(from);
 
-        // 최근 표본과 현재 열린 PR을 별도로 수집해 전체 이력을 훑느라 최근 분석이 지연되지 않게 합니다.
-        const recent = this.token ? this.client.pulls("all", fromTime) : this.client.pulls();
-        const opened = this.token ? this.client.pulls("open") : recent;
-        const total = this.token
-            ? this.client.pullTotals()
-            : recent.then(({ items, complete }) => {
-                  if (!complete) return null;
-                  const merged = items.filter((pull) => pull.merged_at).length;
-                  return {
-                      open: items.filter((pull) => pull.state === "open").length,
-                      merged,
-                      closedUnmerged:
-                          items.filter((pull) => pull.state === "closed").length - merged,
-                  };
-              });
+            // 최근 표본과 현재 열린 PR을 별도로 수집해 전체 이력을 훑느라 최근 분석이 지연되지 않게 합니다.
+            const recent = token ? client.pulls("all", fromTime) : client.pulls();
+            const opened = token ? client.pulls("open") : recent;
+            const total = token
+                ? client.pullTotals()
+                : recent.then(({ items, complete }) => {
+                      if (!complete) return null;
+                      const merged = items.filter((pull) => pull.merged_at).length;
+                      return {
+                          open: items.filter((pull) => pull.state === "open").length,
+                          merged,
+                          closedUnmerged:
+                              items.filter((pull) => pull.state === "closed").length - merged,
+                      };
+                  });
 
-        const [recentResult, openResult, totalResult] = await Promise.allSettled([
-            recent,
-            opened,
-            total,
-        ]);
-        if (recentResult.status === "rejected") throw recentResult.reason;
-        const { items, complete } = recentResult.value;
-        const open =
-            openResult.status === "fulfilled" && openResult.value.complete
-                ? openResult.value.items.filter((pull) => pull.state === "open")
-                : null;
-        const draftCount = open?.filter((pull) => pull.draft).length ?? 0;
-        const cohort = collectCohort(items, this.basis.period);
-        const cohortComplete =
-            complete || items.some((pull) => Date.parse(pull.created_at) < fromTime);
-        const stats: GetRepoPullRequestStatsData = {
-            ...this.basis,
-            totals:
-                totalResult.status === "fulfilled" && totalResult.value
-                    ? this.complete(totalResult.value)
-                    : this.partial(),
-            draft: open
-                ? this.complete({
-                      count: draftCount,
-                      total: open.length,
-                      percent: percent(draftCount, open.length),
-                  })
-                : this.partial(),
-            overview: cohortComplete
-                ? this.complete(summarizePullOverview(cohort))
-                : this.partial(),
-            firstReview: this.partial(),
-            sizeStats: this.partial(),
-            collaboration: this.partial(),
-            linkedIssues: this.token
-                ? this.partial()
-                : this.unavailable("Issue 연결은 GitHub 인증 후 조회할 수 있습니다."),
-        };
-        if (!cohortComplete) return stats;
+            const [recentResult, openResult, totalResult] = await Promise.allSettled([
+                recent,
+                opened,
+                total,
+            ]);
+            if (recentResult.status === "rejected") throw recentResult.reason;
+            const { items, complete } = recentResult.value;
+            const open =
+                openResult.status === "fulfilled" && openResult.value.complete
+                    ? openResult.value.items.filter((pull) => pull.state === "open")
+                    : null;
+            const draftCount = open?.filter((pull) => pull.draft).length ?? 0;
+            const cohort = RepoPrIssueProcessors.collectCohort(items, basis.period);
+            const cohortComplete =
+                complete || items.some((pull) => Date.parse(pull.created_at) < fromTime);
+            const stats: GetRepoPullRequestStatsData = {
+                ...basis,
+                totals:
+                    totalResult.status === "fulfilled" && totalResult.value
+                        ? completeMetric(totalResult.value)
+                        : partialMetric(),
+                draft: open
+                    ? completeMetric({
+                          count: draftCount,
+                          total: open.length,
+                          percent: percent(draftCount, open.length),
+                      })
+                    : partialMetric(),
+                overview: cohortComplete
+                    ? completeMetric(RepoPrIssueProcessors.summarizePullOverview(cohort))
+                    : partialMetric(),
+                firstReview: partialMetric(),
+                sizeStats: partialMetric(),
+                collaboration: partialMetric(),
+                linkedIssues: token
+                    ? partialMetric()
+                    : unavailableMetric("Issue 연결은 GitHub 인증 후 조회할 수 있습니다."),
+            };
+            if (!cohortComplete) return stats;
 
-        const details = await collectPullDetails(this.client, cohort, this.deadline);
-        if (details.length !== cohort.length) return stats;
-        return { ...stats, ...summarizePullDetails(details, stats) };
+            const details = await RepoPullRequestCollection.collectPullDetails(
+                client,
+                cohort,
+                deadline,
+            );
+            if (details.length !== cohort.length) return stats;
+            return { ...stats, ...RepoPrIssueProcessors.summarizePullDetails(details, stats) };
+        }
+        return { issues, pullRequests };
     }
 }
+const instance = new RepoPrIssueServices();
+export default instance;

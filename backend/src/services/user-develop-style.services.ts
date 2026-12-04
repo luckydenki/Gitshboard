@@ -7,9 +7,9 @@ import type {
 import UserDevelopStyleProcessors from "../processors/user-develop-style.processors";
 import GithubUserDevelopStyleClient from "../client/user-develop-style.client";
 
-export default class UserDevelopStyleServices {
+class UserDevelopStyleServices {
     public async getOverview(login: string, timezone: string): Promise<UserDevelopStyle> {
-        const client = new GithubUserDevelopStyleClient();
+        const client = GithubUserDevelopStyleClient;
         const repositories_response = await client.listRepositories(login);
         const repositories: GithubRestReposListForUserResponse = repositories_response
             .filter((r) => !r.fork)
@@ -55,3 +55,6 @@ export default class UserDevelopStyleServices {
         return data;
     }
 }
+
+const instance = new UserDevelopStyleServices();
+export default instance;

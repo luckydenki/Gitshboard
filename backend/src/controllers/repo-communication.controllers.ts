@@ -27,7 +27,7 @@ class RepoCommunicationControllers {
             const { owner, repo } = paramsResult.data;
             const endpoint = endpointResult.data;
             const token = req.user?.githubAccessToken ?? process.env.PUBLIC_API_TOKEN;
-            const data = await new RepoCommunicationServices(
+            const data = await RepoCommunicationServices.forRepository(
                 owner,
                 repo,
                 token,

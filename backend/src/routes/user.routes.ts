@@ -550,7 +550,7 @@ function getPublicUserError(error: unknown, detail: string): CommonErrorResponse
  * @error [403] : 권한 또는 호출 제한. [404] : 사용자·저장소 없음. [429] : 호출 제한.
  * @error [500] : GitHub 요청 실패.
  */
-user_router.get("/:login/develop-style", new UserDevelopStyleControllers().getOverview);
+user_router.get("/:login/develop-style", UserDevelopStyleControllers.getOverview);
 
 // api/users/* (catch-all route for undefined routes)
 user_router.use((req, res) => {
