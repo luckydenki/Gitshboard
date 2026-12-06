@@ -29,7 +29,12 @@ async function lint(rule: keyof typeof project.rules, code: string, filePath = c
                 files: ["**/*.tsx"],
                 languageOptions: {
                     parser: tseslint.parser,
-                    parserOptions: { project: "./tsconfig.json", tsconfigRootDir: root },
+                    parserOptions: {
+                        project: "./tsconfig.json",
+                        tsconfigRootDir: root,
+                        // Repeated lintText calls need updated source and resolved imports in CI.
+                        disallowAutomaticSingleRunInference: true,
+                    },
                 },
                 plugins: { project: project as unknown as ESLint.Plugin },
                 rules: { [`project/${rule}`]: "error" },
