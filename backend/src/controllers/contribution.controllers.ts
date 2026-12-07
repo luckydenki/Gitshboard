@@ -1,34 +1,25 @@
+import { contributionParamsSchema, contributionQuerySchema } from "../schema/zod/contribution";
 import contributionService from "../services/contribution.services";
 import { AuthRequest } from "../types/middlewares/auth";
-import { CommonResponse } from "../types/middlewares/common";
+import { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import { Response } from "express";
+import CommonError from "../utils/common-error";
 
-class ContributionController {
+class ContributionControllers {
     public getCommitActivity = async (req: AuthRequest, res: Response) => {
         res.set("Cache-Control", "private, no-store");
         try {
-            const username = req.params.login as string;
-            const { from, to } = req.query;
-            if (
-                !/^[a-z\d][a-z\d-]{0,38}$/i.test(username) ||
-                typeof from !== "string" ||
-                typeof to !== "string" ||
-                !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(
-                    from,
-                ) ||
-                !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(to) ||
-                !Number.isFinite(Date.parse(from)) ||
-                !Number.isFinite(Date.parse(to)) ||
-                Date.parse(from) > Date.parse(to)
-            ) {
-                return res
-                    .status(400)
-                    .json({
-                        status: 400,
-                        title: "Bad Request",
-                        detail: "유효한 사용자 이름과 ISO 8601 날짜 범위가 필요합니다.",
-                    });
+            const paramsResult = contributionParamsSchema.safeParse(req.params);
+            const queryResult = contributionQuerySchema.safeParse(req.query);
+            if (!paramsResult.success || !queryResult.success) {
+                const errorResponse = CommonError.create400Error(
+                    "유효한 사용자 이름과 ISO 8601 날짜 범위가 필요합니다.",
+                );
+                return res.status(errorResponse.status).json(errorResponse);
             }
+
+            const { login: username } = paramsResult.data;
+            const { from, to } = queryResult.data;
 
             const data = await contributionService.getCommitActivity(
                 req.user?.githubAccessToken,
@@ -47,33 +38,22 @@ class ContributionController {
 
             // console.log("contribute data", data);
             res.status(200).json(response);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Error in /commitActivity route:", error);
 
-            if (error instanceof Error) {
-                const errorResponse = {
-                    type: "https://docs.github.com/en/graphql/overview/explorer",
-                    title: "GitHub API Error",
-                    status: 500,
-                    detail: error.message,
-                    instance: "/graphql",
-                };
-                return res.status(500).json(errorResponse);
-            } else if ("status" in error) {
-                return res.status(error.status).json(error);
-            } else {
-                const errorResponse = {
-                    type: "https://docs.github.com/en/graphql/overview/explorer",
-                    title: "GitHub API Error",
-                    status: 500,
-                    detail: "알 수 없는 오류가 발생했습니다.",
-                    instance: "/graphql",
-                };
-                return res.status(500).json(errorResponse);
-            }
+            const errorResponse: CommonErrorResponse =
+                error instanceof CommonError
+                    ? error
+                    : CommonError.create500Error(
+                          error instanceof Error
+                              ? error.message
+                              : "알 수 없는 오류가 발생했습니다.",
+                          "/graphql",
+                      );
+            return res.status(errorResponse.status).json(errorResponse);
         }
     };
 }
 
-const contributionController = new ContributionController();
+const contributionController = new ContributionControllers();
 export default contributionController;

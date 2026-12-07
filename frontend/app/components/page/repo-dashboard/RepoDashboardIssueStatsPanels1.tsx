@@ -1,15 +1,7 @@
 import RepoIssueFlowChart from "./RepoIssueFlowChart";
 import type { View } from "./RepoDashboardIssueStatsSection";
 
-export default function RepoDashboardIssueStatsPanels1({
-    weeks,
-    timezone,
-    unavailable,
-    issueProcessing,
-    issueAge,
-    issueLabels,
-    summary,
-}: Pick<
+type RepoDashboardIssueStatsPanels1Props = Pick<
     View,
     | "weeks"
     | "timezone"
@@ -18,7 +10,17 @@ export default function RepoDashboardIssueStatsPanels1({
     | "issueAge"
     | "issueLabels"
     | "summary"
->) {
+>;
+
+export default function RepoDashboardIssueStatsPanels1({
+    weeks,
+    timezone,
+    unavailable,
+    issueProcessing,
+    issueAge,
+    issueLabels,
+    summary,
+}: RepoDashboardIssueStatsPanels1Props) {
     return (
         <>
             <article className="bg-panel w-full min-w-0 rounded-lg border border-gray-300 p-6 md:w-full xl:w-[calc(66.666667%-0.5rem)]">

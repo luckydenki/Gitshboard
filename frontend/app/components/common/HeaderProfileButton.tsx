@@ -5,6 +5,7 @@ import ListLayout, { ListA, ListButton } from "./ListLayout";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { QueryKeys } from "~/types/queryKey/query-key-enum";
+import useLogout from "~/hooks/api/useLogout";
 
 export default function HeaderProfileButton() {
     const [open, setOpen] = useState(false);
@@ -13,13 +14,11 @@ export default function HeaderProfileButton() {
 
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const { logout } = useLogout();
 
     const logoutHandler = async () => {
         try {
-            const res = await fetch("/api/auth/logout", {
-                method: "POST",
-                credentials: "include",
-            });
+            const res = await logout();
             if (res.ok) {
                 alert("로그아웃 성공");
                 queryClient.removeQueries({

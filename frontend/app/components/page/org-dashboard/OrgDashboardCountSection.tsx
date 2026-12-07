@@ -1,5 +1,5 @@
 import { FiUserPlus } from "react-icons/fi";
-import { AccountStats } from "~/components/compound/AccountStats";
+import AccountStats from "~/components/compound/AccountStats";
 
 interface OrgDashboardCountSectionProps {
     memberCount: number;

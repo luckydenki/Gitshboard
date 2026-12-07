@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
 import type { CommunicationMetric } from "~/types/response/repo-communication";
-type Props<T> = {
+
+type RepoCommunicationQueryStateProps<T> = {
     pending: boolean;
     error: boolean;
     metric?: CommunicationMetric<T>;
     onRetry: () => void;
     children: (value: T) => ReactNode;
 };
+
+type RepoCommunicationRetryProps = { onRetry: () => void };
+
 export default function RepoCommunicationQueryState<T>({
     pending,
     error,
     metric,
     onRetry,
     children,
-}: Props<T>) {
+}: RepoCommunicationQueryStateProps<T>) {
     return (
         <>
             {pending ? (
@@ -43,7 +47,7 @@ export const RepoCommunicationSkeleton = () => (
         <span className="h-12 rounded-lg bg-gray-200" />
     </span>
 );
-export const RepoCommunicationRetry = ({ onRetry }: { onRetry: () => void }) => (
+export const RepoCommunicationRetry = ({ onRetry }: RepoCommunicationRetryProps) => (
     <span className="flex min-h-24 flex-col gap-3">
         <span role="alert">데이터를 불러오지 못했습니다.</span>
         <button

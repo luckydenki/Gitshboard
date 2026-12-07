@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import RepoCommunicationProcessor from "../processor/repo-communication.processor";
+import RepoCommunicationProcessors from "../processors/repo-communication.processors";
 const category = { id: "qa", name: "Q&A", isAnswerable: true };
 const discussion = (number: number, createdAt = "2026-11-23T00:00:00Z") => ({
     id: String(number),
@@ -15,7 +15,7 @@ const discussion = (number: number, createdAt = "2026-11-23T00:00:00Z") => ({
 });
 describe("communication processor", () => {
     it("counts lifetime categories while limiting response cohort to ninety days", () => {
-        const result = RepoCommunicationProcessor.overview(
+        const result = RepoCommunicationProcessors.overview(
             [discussion(1), discussion(2, "2026-01-01T00:00:00Z")],
             [category, { id: "empty", name: "empty", isAnswerable: false }],
             "2026-11-24T00:00:00Z",
@@ -31,7 +31,7 @@ describe("communication processor", () => {
     });
     it("returns null for an empty answerable denominator", () =>
         expect(
-            RepoCommunicationProcessor.overview([], [], "2026-11-24T00:00:00Z").responses
+            RepoCommunicationProcessors.overview([], [], "2026-11-24T00:00:00Z").responses
                 .answeredPercent,
         ).toBeNull());
     it("sorts without mutating input and resolves score ties by descending number", () => {
@@ -44,7 +44,7 @@ describe("communication processor", () => {
             score: 1,
             elapsedDays: 1,
         }));
-        expect(RepoCommunicationProcessor.rank(rows).map((r) => r.number)).toEqual([4, 3, 2]);
+        expect(RepoCommunicationProcessors.rank(rows).map((r) => r.number)).toEqual([4, 3, 2]);
         expect(rows.map((r) => r.number)).toEqual([1, 4, 2, 3]);
     });
 });

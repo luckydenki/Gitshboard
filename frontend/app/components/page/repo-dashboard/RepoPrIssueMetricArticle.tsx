@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metric } from "~/types/response/repo-pr-issue";
 
-type Props<T> = {
+type RepoPrIssueMetricArticleProps<T> = {
     title: string;
     description?: string;
     metric?: Metric<T>;
@@ -11,6 +11,13 @@ type Props<T> = {
     children: (value: T) => ReactNode;
 };
 
+type RepoPrIssueMetricRetryProps = {
+    message: string;
+    onRetry?: () => void;
+};
+
+type RepoPrIssueStatsListProps = { rows: { label: string; value: ReactNode }[] };
+
 export default function RepoPrIssueMetricArticle<T>({
     title,
     description,
@@ -19,7 +26,7 @@ export default function RepoPrIssueMetricArticle<T>({
     error,
     onRetry,
     children,
-}: Props<T>) {
+}: RepoPrIssueMetricArticleProps<T>) {
     return (
         <article className="bg-panel flex min-h-36 w-full min-w-0 flex-col gap-4 rounded-lg border border-gray-300 p-6 md:w-[calc(50%-0.75rem)] xl:w-[calc(33.333333%-1rem)]">
             <h3 className="text-lg font-bold">{title}</h3>
@@ -51,13 +58,7 @@ export const RepoPrIssueMetricSkeleton = () => (
     </div>
 );
 
-export const RepoPrIssueMetricRetry = ({
-    message,
-    onRetry,
-}: {
-    message: string;
-    onRetry?: () => void;
-}) => (
+export const RepoPrIssueMetricRetry = ({ message, onRetry }: RepoPrIssueMetricRetryProps) => (
     <div className="flex flex-col items-start gap-2">
         <p className="text-sm text-gray-500">{message}</p>
         {onRetry && (
@@ -71,7 +72,7 @@ export const RepoPrIssueMetricRetry = ({
     </div>
 );
 
-export const RepoPrIssueStatsList = ({ rows }: { rows: { label: string; value: ReactNode }[] }) =>
+export const RepoPrIssueStatsList = ({ rows }: RepoPrIssueStatsListProps) =>
     rows.length ? (
         <dl className="flex flex-col gap-2 divide-y divide-gray-300">
             {rows.map((row) => (

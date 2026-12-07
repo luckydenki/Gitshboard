@@ -2,11 +2,13 @@ import type { EChartsOption } from "echarts";
 import EChartsReact from "echarts-for-react";
 import { weeklyActivityMock } from "~/mock/home-dashboard/dashboard-develop-style";
 
+type UserDashboardDevelopStyleWeeklyChartProps = {
+    points?: { day: string; count: number }[];
+};
+
 export default function UserDashboardDevelopStyleWeeklyChart({
     points = weeklyActivityMock,
-}: {
-    points?: { day: string; count: number }[];
-}) {
+}: UserDashboardDevelopStyleWeeklyChartProps) {
     const option: EChartsOption = {
         animation: false,
         aria: {

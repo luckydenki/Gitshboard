@@ -3,7 +3,7 @@ import UpcomingBackdrop from "~/components/common/UpcomingBackdrop";
 import PanelError from "~/components/common/PanelError";
 import LoadingSpinner from "~/components/common/LoadingSpinner";
 
-type Props = { state: "loading" | "error"; onRetry: () => void };
+type UserDashboardDevelopStyleQueryStateProps = { state: "loading" | "error"; onRetry: () => void };
 
 const panels = [
     {
@@ -30,7 +30,10 @@ const panels = [
     },
 ];
 
-export default function UserDashboardDevelopStyleQueryState({ state, onRetry }: Props) {
+export default function UserDashboardDevelopStyleQueryState({
+    state,
+    onRetry,
+}: UserDashboardDevelopStyleQueryStateProps) {
     return (
         <section
             className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2"

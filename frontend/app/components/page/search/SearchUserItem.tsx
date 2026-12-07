@@ -1,11 +1,13 @@
 import type { UserSearchItem } from "~/types/search/user-search";
 import SearchItemLayout from "./SearchItemLayout";
 
+type SearchUserItemProps = { item: SearchUserCardItem };
+
 export type SearchUserCardItem = UserSearchItem & {
     total_stars?: number;
 };
 
-export default function SearchUserItem({ item }: { item: SearchUserCardItem }) {
+export default function SearchUserItem({ item }: SearchUserItemProps) {
     console.log("type ", item.type);
 
     const dashboardUrl = `/${item.type === "User" ? "user" : "org"}/${encodeURIComponent(item.login)}`;

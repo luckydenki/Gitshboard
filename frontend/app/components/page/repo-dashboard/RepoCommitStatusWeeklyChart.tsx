@@ -3,10 +3,13 @@ import EChartsReact from "echarts-for-react";
 import type { CommitStatusWeek } from "~/types/response/repo-commit-status";
 import { formatCommitNumber, formatCommitWeek } from "~/utils/page/repo-commit-status";
 
-type Props = { points: CommitStatusWeek[]; timezone: string };
+type RepoCommitStatusWeeklyChartProps = { points: CommitStatusWeek[]; timezone: string };
 
 /** 완료된 최근 1년의 주별 기본 브랜치 커밋 수를 보여줍니다. */
-export default function RepoCommitStatusWeeklyChart({ points, timezone }: Props) {
+export default function RepoCommitStatusWeeklyChart({
+    points,
+    timezone,
+}: RepoCommitStatusWeeklyChartProps) {
     const labels = points.map(({ from }) => formatCommitWeek(from, timezone));
     const option: EChartsOption = {
         animation: false,

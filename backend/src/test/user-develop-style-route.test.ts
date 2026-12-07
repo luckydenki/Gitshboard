@@ -11,7 +11,7 @@ vi.mock("@octokit/rest", () => ({
     },
 }));
 import UserDevelopStyleControllers from "../controllers/user-develop-style.controllers";
-const handler: import("express").RequestHandler = new UserDevelopStyleControllers().getOverview;
+const handler: import("express").RequestHandler = UserDevelopStyleControllers.getOverview;
 it("호출 성공 시 CommonResponse와 언어 비율을 반환", async () => {
     const res: any = {
         status: vi.fn().mockReturnThis(),

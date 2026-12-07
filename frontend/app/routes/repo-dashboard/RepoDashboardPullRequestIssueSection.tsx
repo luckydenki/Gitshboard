@@ -1,7 +1,6 @@
+import { RepoDashboardGroup } from "~/components/page/repo-dashboard/group/RepoDashboard";
 import { useParams } from "react-router";
-import RepoDashboardIssueStatsSection from "~/components/page/repo-dashboard/RepoDashboardIssueStatsSection";
-import RepoDashboardPopularIssueList from "~/components/page/repo-dashboard/RepoDashboardPopularIssueList";
-import RepoDashboardPullRequestStatsSection from "~/components/page/repo-dashboard/RepoDashboardPullRequestStatsSection";
+
 import { useRepoDashboardPopularIssues } from "~/hooks/api/useRepoDashboardPopularIssues";
 import { useRepoIssueStats, useRepoPullRequestStats } from "~/hooks/api/useRepoPrIssueStats";
 
@@ -19,7 +18,7 @@ export default function RepoDashboardPullRequestIssueSection() {
                 name="description"
                 content="저장소의 Issue 흐름, 마일스톤 및 PR 협업 통계를 확인합니다."
             />
-            <RepoDashboardIssueStatsSection
+            <RepoDashboardGroup.IssueStats.Section
                 data={issues.data}
                 loading={issues.isLoading}
                 error={issues.error?.message}
@@ -27,7 +26,7 @@ export default function RepoDashboardPullRequestIssueSection() {
                     void issues.refetch();
                 }}
                 popular={
-                    <RepoDashboardPopularIssueList
+                    <RepoDashboardGroup.PopularIssue.List
                         embedded
                         data={popular.data}
                         loading={popular.isLoading}
@@ -38,7 +37,7 @@ export default function RepoDashboardPullRequestIssueSection() {
                     />
                 }
             />
-            <RepoDashboardPullRequestStatsSection
+            <RepoDashboardGroup.PullRequestStats.Section
                 data={pulls.data}
                 loading={pulls.isLoading}
                 error={pulls.error?.message}

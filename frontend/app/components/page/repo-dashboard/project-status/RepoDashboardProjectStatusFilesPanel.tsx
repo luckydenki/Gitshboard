@@ -4,9 +4,13 @@ import type useRepoDashboardProjectStatusPanels from "~/hooks/api/useRepoDashboa
 import { formatCount, makeLineOption } from "~/utils/page/repo-project-status";
 import RepoDashboardProjectStatusChart from "./RepoDashboardProjectStatusChart";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusFilesPanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusFilesPanel({ status }: Props) {
+export default function RepoDashboardProjectStatusFilesPanel({
+    status,
+}: RepoDashboardProjectStatusFilesPanelProps) {
     const { filesQuery, historyQuery, files, history, fileHistory, hasFileHistory } = status;
     return (
         <DashboardPanelLayout

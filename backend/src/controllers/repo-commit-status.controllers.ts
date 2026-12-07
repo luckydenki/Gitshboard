@@ -7,14 +7,27 @@ import type {
 import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import CommonError from "../utils/common-error";
+import { repoParamsSchema } from "../schema/zod/repo";
+import {
+    repoCommitStatusScopeSchema,
+    repoCommitStatusTimezoneSchema,
+} from "../schema/zod/repo-commit-status";
 
 /** 저장소 커밋 현황의 요청과 응답을 처리합니다. */
 class RepoCommitStatusControllers {
     public getOverview = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
-        const { timezone } = req.query;
         res.set("Cache-Control", "private, no-store");
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 주소 또는 시간대가 잘못되었습니다.");
+            }
+            const timezoneResult = repoCommitStatusTimezoneSchema.safeParse(req.query.timezone);
+            if (!timezoneResult.success) {
+                throw CommonError.create400Error(timezoneResult.error.issues[0].message);
+            }
+            const { owner, repo } = paramsResult.data;
+            const timezone = timezoneResult.data;
             const data = await repoCommitStatusService.getOverview({
                 owner,
                 repo,
@@ -37,10 +50,23 @@ class RepoCommitStatusControllers {
     };
 
     public getRecords = async (req: AuthRequest, res: Response) => {
-        const { owner, repo } = req.params;
-        const { timezone, scope } = req.query;
         res.set("Cache-Control", "private, no-store");
         try {
+            const paramsResult = repoParamsSchema.safeParse(req.params);
+            if (!paramsResult.success) {
+                throw CommonError.create400Error("저장소 주소 또는 시간대가 잘못되었습니다.");
+            }
+            const timezoneResult = repoCommitStatusTimezoneSchema.safeParse(req.query.timezone);
+            if (!timezoneResult.success) {
+                throw CommonError.create400Error(timezoneResult.error.issues[0].message);
+            }
+            const { owner, repo } = paramsResult.data;
+            const timezone = timezoneResult.data;
+            const scopeResult = repoCommitStatusScopeSchema.safeParse(req.query.scope);
+            if (!scopeResult.success) {
+                throw CommonError.create400Error(scopeResult.error.issues[0].message);
+            }
+            const scope = scopeResult.data;
             const data = await repoCommitStatusService.getRecords({
                 owner,
                 repo,

@@ -1,6 +1,6 @@
 import CommonError from "../utils/common-error";
 import githubRepoCommitStatusClient from "../client/repo-commit-status.client";
-import { CommitStatusCommit } from "../processor/repo-commit-status.processor";
+import { CommitStatusCommit } from "../processors/repo-commit-status.processors";
 
 export interface RepoSnapshot {
     a: (

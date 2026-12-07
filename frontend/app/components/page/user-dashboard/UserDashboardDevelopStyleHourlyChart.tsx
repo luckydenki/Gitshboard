@@ -2,11 +2,13 @@ import type { EChartsOption } from "echarts";
 import EChartsReact from "echarts-for-react";
 import { hourlyActivityMock } from "~/mock/home-dashboard/dashboard-develop-style";
 
+type UserDashboardDevelopStyleHourlyChartProps = {
+    points?: { hour: number; count: number }[];
+};
+
 export default function UserDashboardDevelopStyleHourlyChart({
     points = hourlyActivityMock,
-}: {
-    points?: { hour: number; count: number }[];
-}) {
+}: UserDashboardDevelopStyleHourlyChartProps) {
     const option: EChartsOption = {
         animation: false,
         aria: {

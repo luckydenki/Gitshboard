@@ -2,6 +2,10 @@
 import { BiStar } from "react-icons/bi";
 import { Link } from "react-router";
 
+type AccountDashboardRepositoryListItemProps = {
+    repo: AccountDashboardRepository;
+};
+
 export interface AccountDashboardRepository {
     name: string;
     nameWithOwner: string;
@@ -43,9 +47,7 @@ export const AccountDashboardRepositoryListSkleton = () => {
 
 export default function AccountDashboardRepositoryListItem({
     repo,
-}: {
-    repo: AccountDashboardRepository;
-}) {
+}: AccountDashboardRepositoryListItemProps) {
     return (
         <li key={repo.nameWithOwner}>
             <Link

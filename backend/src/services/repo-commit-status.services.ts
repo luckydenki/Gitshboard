@@ -1,7 +1,7 @@
 import githubRepoCommitStatusClient from "../client/repo-commit-status.client";
-import RepoCommitStatusProcessor, {
+import RepoCommitStatusProcessors, {
     type CommitStatusCommit,
-} from "../processor/repo-commit-status.processor";
+} from "../processors/repo-commit-status.processors";
 import { RepoSnapshot, SnapshotCursorFirst, SnapshotNormal } from "../temp/RepoSnapshotFetch";
 import type {
     CommitStatusMetric,
@@ -10,14 +10,13 @@ import type {
     GetRepoCommitStatusRecordsData,
 } from "../types/controllers/repo-commit-status";
 import CommonError from "../utils/common-error";
-import RepoUtils from "../utils/routes/repo.utils";
 
 const MAX_PAGES = 50;
 type Request = {
-    owner: unknown;
-    repo: unknown;
-    timezone?: unknown;
-    scope?: unknown;
+    owner: string;
+    repo: string;
+    timezone: string;
+    scope?: "rolling_year" | "all";
     token?: string;
 };
 export type Snapshot = {
@@ -32,19 +31,6 @@ export type Snapshot = {
 
 /** 기본 브랜치의 커밋 현황을 API 응답 데이터로 집계합니다. */
 class RepoCommitStatusServices {
-    private parse(input: Request) {
-        const timezone = input.timezone === undefined ? "Asia/Seoul" : input.timezone;
-        const location = RepoUtils.parseActivityLocation(input.owner, input.repo, timezone);
-        if (!location)
-            throw CommonError.create400Error("저장소 주소 또는 시간대가 잘못되었습니다.");
-        try {
-            new Intl.DateTimeFormat("en-US", { timeZone: location.timezone });
-        } catch {
-            throw CommonError.create400Error("유효한 IANA 시간대를 입력해 주세요.");
-        }
-        return location;
-    }
-
     private metric<T>(value: T, complete: boolean): CommitStatusMetric<T> {
         return complete
             ? { status: "complete", value }
@@ -64,7 +50,6 @@ class RepoCommitStatusServices {
         timezone: string,
         log: string,
     ): Promise<Snapshot> {
-        const location = this.parse(input);
         const commits: CommitStatusCommit[] = [];
         let after: string | null = null;
         let branch: string | null = null;
@@ -75,8 +60,8 @@ class RepoCommitStatusServices {
         const start = performance.now();
 
         const params = {
-            owner: location.owner,
-            name: location.repo,
+            owner: input.owner,
+            name: input.repo,
             asOf,
             until,
             since,
@@ -96,19 +81,22 @@ class RepoCommitStatusServices {
 
     /** 최근 완료된 1년의 그래프와 기간 비교를 반환합니다. */
     public async getOverview(input: Request): Promise<GetRepoCommitStatusOverviewData> {
-        const { timezone } = this.parse(input);
+        const { timezone } = input;
         const asOf = new Date().toISOString();
-        const today = RepoCommitStatusProcessor.localParts(asOf, timezone).date;
-        const rollingYear = RepoCommitStatusProcessor.yearPeriod(today, timezone);
-        const yearStartDate = RepoCommitStatusProcessor.localParts(rollingYear.from, timezone).date;
-        const previousStartDate = RepoCommitStatusProcessor.previousYear(yearStartDate);
+        const today = RepoCommitStatusProcessors.localParts(asOf, timezone).date;
+        const rollingYear = RepoCommitStatusProcessors.yearPeriod(today, timezone);
+        const yearStartDate = RepoCommitStatusProcessors.localParts(
+            rollingYear.from,
+            timezone,
+        ).date;
+        const previousStartDate = RepoCommitStatusProcessors.previousYear(yearStartDate);
         const previousPeriod: CommitStatusPeriod = {
-            from: RepoCommitStatusProcessor.midnight(previousStartDate, timezone),
+            from: RepoCommitStatusProcessors.midnight(previousStartDate, timezone),
             to: rollingYear.from,
             effectiveTo: rollingYear.from,
         };
-        const weeklyFromDate = RepoCommitStatusProcessor.monday(yearStartDate);
-        const collectionFrom = RepoCommitStatusProcessor.midnight(
+        const weeklyFromDate = RepoCommitStatusProcessors.monday(yearStartDate);
+        const collectionFrom = RepoCommitStatusProcessors.midnight(
             previousStartDate < weeklyFromDate ? previousStartDate : weeklyFromDate,
             timezone,
         );
@@ -124,9 +112,9 @@ class RepoCommitStatusServices {
 
         const start = process.hrtime.bigint();
         const { commits, complete } = snapshot;
-        const yearCommits = RepoCommitStatusProcessor.within(commits, rollingYear);
-        const previousYearCommits = RepoCommitStatusProcessor.within(commits, previousPeriod);
-        const weeklyPoints = RepoCommitStatusProcessor.weeks(
+        const yearCommits = RepoCommitStatusProcessors.within(commits, rollingYear);
+        const previousYearCommits = RepoCommitStatusProcessors.within(commits, previousPeriod);
+        const weeklyPoints = RepoCommitStatusProcessors.weeks(
             commits,
             weeklyFromDate,
             today,
@@ -143,39 +131,39 @@ class RepoCommitStatusServices {
         const additions = codePoints.reduce((sum, point) => sum + point.additions, 0);
         const deletions = codePoints.reduce((sum, point) => sum + point.deletions, 0);
         const weeklyPeriod = {
-            from: RepoCommitStatusProcessor.midnight(weeklyFromDate, timezone),
+            from: RepoCommitStatusProcessors.midnight(weeklyFromDate, timezone),
             to: rollingYear.to,
             effectiveTo: rollingYear.to,
         };
         const periodCounts = ([7, 30, 90] as const).map((days) => {
-            const period = RepoCommitStatusProcessor.daysPeriod(today, days, timezone);
+            const period = RepoCommitStatusProcessors.daysPeriod(today, days, timezone);
             const previousPeriod: CommitStatusPeriod = {
-                from: RepoCommitStatusProcessor.midnight(
-                    RepoCommitStatusProcessor.moveDate(today, -2 * days),
+                from: RepoCommitStatusProcessors.midnight(
+                    RepoCommitStatusProcessors.moveDate(today, -2 * days),
                     timezone,
                 ),
                 to: period.from,
                 effectiveTo: period.from,
             };
-            const count = RepoCommitStatusProcessor.within(commits, period).length;
-            const previousCount = RepoCommitStatusProcessor.within(commits, previousPeriod).length;
+            const count = RepoCommitStatusProcessors.within(commits, period).length;
+            const previousCount = RepoCommitStatusProcessors.within(commits, previousPeriod).length;
             return {
                 days,
                 period,
                 count,
                 previousPeriod,
                 previousCount,
-                changePercent: RepoCommitStatusProcessor.growth(count, previousCount),
+                changePercent: RepoCommitStatusProcessors.growth(count, previousCount),
             };
         });
-        const timePeriod = RepoCommitStatusProcessor.daysPeriod(today, 90, timezone);
-        const timeCommits = RepoCommitStatusProcessor.within(commits, timePeriod);
+        const timePeriod = RepoCommitStatusProcessors.daysPeriod(today, 90, timezone);
+        const timeCommits = RepoCommitStatusProcessors.within(commits, timePeriod);
         const buckets = ([0, 4, 8, 12, 16, 20] as const).map((startHour) => ({
             startHour,
             count: 0,
         }));
         for (const commit of timeCommits) {
-            const hour = RepoCommitStatusProcessor.localParts(commit.committedAt, timezone).hour;
+            const hour = RepoCommitStatusProcessors.localParts(commit.committedAt, timezone).hour;
             buckets[Math.floor(hour / 4)].count++;
         }
         const peak = buckets.reduce((best, item) => (item.count > best.count ? item : best));
@@ -206,7 +194,7 @@ class RepoCommitStatusServices {
                     count: yearCommits.length,
                     previousPeriod,
                     previousCount: previousYearCommits.length,
-                    changePercent: RepoCommitStatusProcessor.growth(
+                    changePercent: RepoCommitStatusProcessors.growth(
                         yearCommits.length,
                         previousYearCommits.length,
                     ),
@@ -242,20 +230,18 @@ class RepoCommitStatusServices {
     }
 
     /** 최근 완료된 1년 또는 명시적 전체 기간의 전적을 반환합니다. */
-    public async getRecords(input: Request): Promise<GetRepoCommitStatusRecordsData> {
-        const { timezone } = this.parse(input);
-        if (input.scope !== undefined && input.scope !== "rolling_year" && input.scope !== "all") {
-            throw CommonError.create400Error("전적 범위는 rolling_year 또는 all이어야 합니다.");
-        }
-        const scope = input.scope === "all" ? "all" : "rolling_year";
+    public async getRecords(
+        input: Request & { scope: "rolling_year" | "all" },
+    ): Promise<GetRepoCommitStatusRecordsData> {
+        const { timezone, scope } = input;
         const asOf = new Date().toISOString();
-        const today = RepoCommitStatusProcessor.localParts(asOf, timezone).date;
+        const today = RepoCommitStatusProcessors.localParts(asOf, timezone).date;
         const period =
-            scope === "all" ? null : RepoCommitStatusProcessor.yearPeriod(today, timezone);
+            scope === "all" ? null : RepoCommitStatusProcessors.yearPeriod(today, timezone);
         const snapshot = await this.snapshot(
             input,
             period?.from,
-            RepoCommitStatusProcessor.midnight(today, timezone),
+            RepoCommitStatusProcessors.midnight(today, timezone),
             asOf,
             today,
             timezone,
@@ -265,16 +251,16 @@ class RepoCommitStatusServices {
         const start = process.hrtime.bigint();
         const { commits, complete } = snapshot;
         const selected = period
-            ? RepoCommitStatusProcessor.within(commits, period)
+            ? RepoCommitStatusProcessors.within(commits, period)
             : commits.filter(
                   (commit) =>
                       Date.parse(commit.committedAt) <
-                      Date.parse(RepoCommitStatusProcessor.midnight(today, timezone)),
+                      Date.parse(RepoCommitStatusProcessors.midnight(today, timezone)),
               );
         const fromDate = period
-            ? RepoCommitStatusProcessor.localParts(period.from, timezone).date
+            ? RepoCommitStatusProcessors.localParts(period.from, timezone).date
             : selected.length
-              ? RepoCommitStatusProcessor.localParts(
+              ? RepoCommitStatusProcessors.localParts(
                     selected.reduce((oldest, item) =>
                         Date.parse(item.committedAt) < Date.parse(oldest.committedAt)
                             ? item
@@ -283,10 +269,10 @@ class RepoCommitStatusServices {
                     timezone,
                 ).date
               : today;
-        const points = RepoCommitStatusProcessor.weeks(selected, fromDate, today, timezone);
+        const points = RepoCommitStatusProcessors.weeks(selected, fromDate, today, timezone);
         const dates = new Map<string, number>();
         for (const commit of selected) {
-            const date = RepoCommitStatusProcessor.localParts(commit.committedAt, timezone).date;
+            const date = RepoCommitStatusProcessors.localParts(commit.committedAt, timezone).date;
             dates.set(date, (dates.get(date) ?? 0) + 1);
         }
         const activeWeeks = points.filter((point) => point.count > 0);
@@ -312,11 +298,11 @@ class RepoCommitStatusServices {
         for (
             let date = fromDate;
             date < today;
-            date = RepoCommitStatusProcessor.moveDate(date, 1)
+            date = RepoCommitStatusProcessors.moveDate(date, 1)
         ) {
             if (dates.has(date)) {
                 gap = 0;
-                gapStart = RepoCommitStatusProcessor.moveDate(date, 1);
+                gapStart = RepoCommitStatusProcessors.moveDate(date, 1);
                 continue;
             }
             gap++;
@@ -324,7 +310,7 @@ class RepoCommitStatusServices {
                 longestGap = {
                     days: gap,
                     from: gapStart,
-                    to: RepoCommitStatusProcessor.moveDate(date, 1),
+                    to: RepoCommitStatusProcessors.moveDate(date, 1),
                 };
             }
         }
@@ -365,7 +351,7 @@ class RepoCommitStatusServices {
             ),
             longestInactiveDays: this.metric(longestGap, complete),
             longestActiveWeeks: this.metric(
-                RepoCommitStatusProcessor.activeWeekStreak(points),
+                RepoCommitStatusProcessors.activeWeekStreak(points),
                 complete,
             ),
         };

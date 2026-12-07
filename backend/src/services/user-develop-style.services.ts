@@ -4,39 +4,12 @@ import type {
     GithubRestReposListForUserResponse,
     GithubRestReposListLanguagesResponse,
 } from "../types/github/rest/user-develop-style";
-import UserDevelopStyleProcess from "../processor/user-develop-style.processor";
+import UserDevelopStyleProcessors from "../processors/user-develop-style.processors";
 import GithubUserDevelopStyleClient from "../client/user-develop-style.client";
-import CommonError from "../utils/common-error";
 
-export default class UserDevelopStyleServices {
-    public async getOverview(
-        login: unknown,
-        timezone: unknown,
-        queryKeys: string[],
-    ): Promise<UserDevelopStyle> {
-        if (
-            typeof login !== "string" ||
-            !/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(login) ||
-            login.includes("--") ||
-            typeof timezone !== "string" ||
-            queryKeys.some((key) => key !== "timezone")
-        ) {
-            throw new CommonError({
-                status: 400,
-                type: "Validation",
-                title: "사용자명 또는 시간대가 올바르지 않습니다.",
-            });
-        }
-        try {
-            new Intl.DateTimeFormat("en", { timeZone: timezone });
-        } catch {
-            throw new CommonError({
-                status: 400,
-                type: "Validation",
-                title: "지원하지 않는 시간대입니다.",
-            });
-        }
-        const client = new GithubUserDevelopStyleClient();
+class UserDevelopStyleServices {
+    public async getOverview(login: string, timezone: string): Promise<UserDevelopStyle> {
+        const client = GithubUserDevelopStyleClient;
         const repositories_response = await client.listRepositories(login);
         const repositories: GithubRestReposListForUserResponse = repositories_response
             .filter((r) => !r.fork)
@@ -61,8 +34,8 @@ export default class UserDevelopStyleServices {
             (e) => e.created_at && new Date(e.created_at) >= from && new Date(e.created_at) <= to,
         );
         const data: UserDevelopStyle = {
-            ...UserDevelopStyleProcess.summarizeRepositories(repositoryData),
-            ...UserDevelopStyleProcess.summarizeDevelopActivity(selected, login, timezone),
+            ...UserDevelopStyleProcessors.summarizeRepositories(repositoryData),
+            ...UserDevelopStyleProcessors.summarizeDevelopActivity(selected, login, timezone),
             coverage: {
                 from: from.toISOString(),
                 to: to.toISOString(),
@@ -82,3 +55,6 @@ export default class UserDevelopStyleServices {
         return data;
     }
 }
+
+const instance = new UserDevelopStyleServices();
+export default instance;

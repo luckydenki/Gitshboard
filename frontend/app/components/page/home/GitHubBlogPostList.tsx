@@ -1,9 +1,15 @@
 import type { GitHubBlogPost } from "~/hooks/useBlogFeedRSS";
 import GitHubBlogPostItemLayout from "./GitHubBlogPostItemLayout";
 
+type GitHubBlogPostListSkeletonProps = { count: number };
+
+type GitHubBlogPostItemProps = { post: GitHubBlogPost };
+
+type GitHubBlogPostListProps = { visiblePosts: GitHubBlogPost[] };
+
 const postGridClassName = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5";
 
-export const GitHubBlogPostListSkeleton = ({ count }: { count: number }) => {
+export const GitHubBlogPostListSkeleton = ({ count }: GitHubBlogPostListSkeletonProps) => {
     return (
         <>
             <p
@@ -33,7 +39,7 @@ export const GitHubBlogPostListSkeleton = ({ count }: { count: number }) => {
     );
 };
 
-export const GitHubBlogPostItem = ({ post }: { post: GitHubBlogPost }) => {
+export const GitHubBlogPostItem = ({ post }: GitHubBlogPostItemProps) => {
     return (
         <li>
             <article className="bg-panel hover:outline-primary flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 hover:outline-2">
@@ -89,7 +95,7 @@ export const GitHubBlogPostItem = ({ post }: { post: GitHubBlogPost }) => {
     );
 };
 
-export default function GitHubBlogPostList({ visiblePosts }: { visiblePosts: GitHubBlogPost[] }) {
+export default function GitHubBlogPostList({ visiblePosts }: GitHubBlogPostListProps) {
     return (
         <ul className={postGridClassName}>
             {visiblePosts.map((post) => (

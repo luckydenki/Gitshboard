@@ -2,13 +2,15 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { ISearchFilterCategory } from "../home/SearchBar";
 import ListLayout, { ListButton } from "~/components/common/ListLayout";
 
+type SearchCategoryOpenButtonProps = {
+    category: ISearchFilterCategory;
+    setCategory: Dispatch<SetStateAction<ISearchFilterCategory>>;
+};
+
 export default function SearchCategoryOpenButton({
     category,
     setCategory,
-}: {
-    category: ISearchFilterCategory;
-    setCategory: Dispatch<SetStateAction<ISearchFilterCategory>>;
-}) {
+}: SearchCategoryOpenButtonProps) {
     const [isCategoryOpen, setIsCategoryOpen] = useState(false);
     //console.log("재렌더링", category);
 

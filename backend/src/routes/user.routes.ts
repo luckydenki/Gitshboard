@@ -34,6 +34,13 @@ import type {
 } from "../types/response/user-recent-activity";
 import CommonError from "../utils/common-error";
 import { calculateContributionStreak } from "../utils/contribution-streak";
+import {
+    GithubGQLGetUserDashboardProfileQuerySchema,
+    GithubGQLGetUserPublicRepositoriesQuerySchema,
+    GithubGQLGetUserQuerySchema,
+    GithubGQLGetUserRecentActivityQuerySchema,
+    GithubGQLGetUserRecentCommitsQuerySchema,
+} from "../schema/zod/github/operations.generated";
 
 const user_router = Router();
 
@@ -112,15 +119,14 @@ user_router.get("/userheader", authToken, authUser, async (req: AuthRequest, res
             user.githubAccessToken,
             userHeaderQuery,
             variables,
+            GithubGQLGetUserQuerySchema(),
         );
         if (!userData) {
-            return res
-                .status(404)
-                .json({
-                    status: 404,
-                    type: "Not Found",
-                    title: "GitHub 사용자를 찾을 수 없습니다.",
-                });
+            return res.status(404).json({
+                status: 404,
+                type: "Not Found",
+                title: "GitHub 사용자를 찾을 수 없습니다.",
+            });
         }
         const response: CommonResponse<typeof userData> = {
             status: 200,
@@ -184,18 +190,17 @@ user_router.get("/repos", authToken, authUser, async (req: AuthRequest, res) => 
                 detail: `GitHub API 요청 중 오류가 발생했습니다. 상태 코드: ${github_response.status}`,
                 instance: "/api/users/repos",
             };
-            throw errorResponse;
+            throw new CommonError(errorResponse);
         }
-    } catch (error: any) {
-        //어떤 이유에 의한 에러인게 구체적으로 들어오면 항상 {status, message} 형태로 error가 옵니다.
-        if ("status" in error) {
+    } catch (error: unknown) {
+        if (error instanceof CommonError) {
             res.status(error.status).json(error);
         } else {
             const errorResponse: CommonErrorResponse = {
                 status: 500,
                 title: "Internal Server Error",
                 type: "Server Error",
-                detail: error.message || "서버 에러",
+                detail: error instanceof Error ? error.message : "서버 에러",
                 instance: "/api/users/repos",
             };
             res.status(500).json(errorResponse);
@@ -230,6 +235,7 @@ user_router.get("/:login/profile", checkToken, checkUser, async (req: AuthReques
             req.user?.githubAccessToken,
             userDashboardProfileQuery,
             variables,
+            GithubGQLGetUserDashboardProfileQuerySchema(),
         );
         if (!response.user) {
             throw CommonError.create404Error("GitHub 사용자를 찾을 수 없습니다.");
@@ -289,6 +295,7 @@ user_router.get("/:login/recent-activity", async (req, res) => {
             undefined,
             userRecentActivityQuery,
             variables,
+            GithubGQLGetUserRecentActivityQuerySchema(),
         );
         const { user } = response;
         if (!user) {
@@ -330,6 +337,7 @@ user_router.get("/:login/recent-activity", async (req, res) => {
                 undefined,
                 userRecentCommitsQuery,
                 commitVariables,
+                GithubGQLGetUserRecentCommitsQuerySchema(),
             );
 
             for (const repository of commitResponse.nodes) {
@@ -401,6 +409,7 @@ user_router.get("/:login/repositories", checkToken, checkUser, async (req: AuthR
                 req.user?.githubAccessToken,
                 userPublicRepositoriesQuery,
                 variables,
+                GithubGQLGetUserPublicRepositoriesQuerySchema(),
             );
             if (!response.user) {
                 throw CommonError.create404Error("GitHub 사용자를 찾을 수 없습니다.");
@@ -553,7 +562,7 @@ function getPublicUserError(error: unknown, detail: string): CommonErrorResponse
  * @error [403] : 권한 또는 호출 제한. [404] : 사용자·저장소 없음. [429] : 호출 제한.
  * @error [500] : GitHub 요청 실패.
  */
-user_router.get("/:login/develop-style", new UserDevelopStyleControllers().getOverview);
+user_router.get("/:login/develop-style", UserDevelopStyleControllers.getOverview);
 
 // api/users/* (catch-all route for undefined routes)
 user_router.use((req, res) => {

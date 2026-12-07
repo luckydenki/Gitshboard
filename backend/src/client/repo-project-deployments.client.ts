@@ -9,6 +9,10 @@ import type {
 } from "../types/github/graphql/operations.generated";
 import CommonError from "../utils/common-error";
 import RepoUtils from "../utils/routes/repo.utils";
+import {
+    GithubGQLGetRepoProjectDeploymentStatusesQuerySchema,
+    GithubGQLGetRepoProjectDeploymentsQuerySchema,
+} from "../schema/zod/github/operations.generated";
 
 class GithubRepoProjectDeploymentsClient {
     public async getDeployments(
@@ -20,6 +24,7 @@ class GithubRepoProjectDeploymentsClient {
                 token,
                 githubGetRepoProjectDeploymentsQuery,
                 variables,
+                GithubGQLGetRepoProjectDeploymentsQuerySchema(),
             );
         } catch (error) {
             if (RepoUtils.isRepositoryNotFound(error)) {
@@ -38,6 +43,7 @@ class GithubRepoProjectDeploymentsClient {
                 token,
                 githubGetRepoProjectDeploymentStatusesQuery,
                 variables,
+                GithubGQLGetRepoProjectDeploymentStatusesQuerySchema(),
             );
         } catch {
             throw CommonError.create500Error("GitHub 배포 상태 이력을 가져오지 못했습니다.");

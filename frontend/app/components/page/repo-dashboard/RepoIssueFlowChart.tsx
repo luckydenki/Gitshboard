@@ -3,8 +3,8 @@ import EChartsReact from "echarts-for-react";
 import type { IssueFlow } from "~/types/response/repo-pr-issue";
 import { formatCommitWeek } from "~/utils/page/repo-commit-status";
 
-type Props = { weeks: IssueFlow["weeks"]; timezone: string };
-export default function RepoIssueFlowChart({ weeks, timezone }: Props) {
+type RepoIssueFlowChartProps = { weeks: IssueFlow["weeks"]; timezone: string };
+export default function RepoIssueFlowChart({ weeks, timezone }: RepoIssueFlowChartProps) {
     const issueFlow = weeks.map((point) => ({
         ...point,
         week: formatCommitWeek(point.from, timezone),

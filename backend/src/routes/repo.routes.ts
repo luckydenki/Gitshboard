@@ -1,7 +1,7 @@
 import repoCommunicationController from "../controllers/repo-communication.controllers";
 import { Router } from "express";
 import repoPrIssueController from "../controllers/repo-pr-issue.controllers";
-import { getRepoPopularIssues } from "../controllers/repo-popular-issues.controllers";
+import repoPopularIssuesController from "../controllers/repo-popular-issues.controllers";
 import { checkToken, checkUser } from "../middlewares/auth.middleware";
 import repoController from "../controllers/repo.controllers";
 import repoProjectController from "../controllers/repo-project.controllers";
@@ -389,7 +389,12 @@ repo_router.get(
  * @error [429] : GitHub 호출 제한인 경우.
  * @error [503] : GitHub 조회 실패인 경우.
  */
-repo_router.get("/:owner/:repo/pr-issue/popular", checkToken, checkUser, getRepoPopularIssues);
+repo_router.get(
+    "/:owner/:repo/pr-issue/popular",
+    checkToken,
+    checkUser,
+    repoPopularIssuesController.getRepoPopularIssues,
+);
 
 /**
  * @api GET /api/repos/:owner/:repo/pr-issue/issues

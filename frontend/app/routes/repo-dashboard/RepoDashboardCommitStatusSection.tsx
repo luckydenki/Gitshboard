@@ -1,13 +1,11 @@
+import { RepoDashboardGroup } from "~/components/page/repo-dashboard/group/RepoDashboard";
 import { useParams } from "react-router";
 import {
     useRepoDashboardCommitStatusOverview,
     useRepoDashboardCommitStatusRecords,
 } from "~/hooks/api/useRepoDashboardCommitStatus";
 import { completeCommitValue } from "~/utils/page/repo-commit-status";
-import RepoCommitStatusSummarySection from "~/components/page/repo-dashboard/RepoCommitStatusSummarySection";
-import RepoCommitStatusChartsSection from "~/components/page/repo-dashboard/RepoCommitStatusChartsSection";
-import RepoCommitStatusQueryState from "~/components/page/repo-dashboard/RepoCommitStatusQueryState";
-import RepoCommitStatusRecordsList from "~/components/page/repo-dashboard/RepoCommitStatusRecordsList";
+
 /** 저장소 기본 브랜치의 완료된 최근 기간 커밋 현황입니다. */
 export default function RepoDashboardCommitStatusSection() {
     const { owner, repo } = useParams();
@@ -31,26 +29,26 @@ export default function RepoDashboardCommitStatusSection() {
             aria-label="커밋 현황"
             className="flex min-w-0 flex-col gap-6">
             {overviewQuery.isLoading ? (
-                <RepoCommitStatusQueryState state="loading" />
+                <RepoDashboardGroup.CommitStatus.QueryState state="loading" />
             ) : overviewQuery.isError || !overview ? (
-                <RepoCommitStatusQueryState
+                <RepoDashboardGroup.CommitStatus.QueryState
                     state="error"
                     onRetry={() => overviewQuery.refetch()}
                 />
             ) : partial ? (
-                <RepoCommitStatusQueryState
+                <RepoDashboardGroup.CommitStatus.QueryState
                     state="partial"
                     onRetry={() => overviewQuery.refetch()}
                 />
             ) : total === 0 ? (
-                <RepoCommitStatusQueryState state="empty" />
+                <RepoDashboardGroup.CommitStatus.QueryState state="empty" />
             ) : (
                 <>
-                    <RepoCommitStatusSummarySection overview={overview} />
-                    <RepoCommitStatusChartsSection overview={overview} />
+                    <RepoDashboardGroup.CommitStatus.SummarySection overview={overview} />
+                    <RepoDashboardGroup.CommitStatus.ChartsSection overview={overview} />
                 </>
             )}
-            <RepoCommitStatusRecordsList
+            <RepoDashboardGroup.CommitStatus.RecordsList
                 records={recordsQuery.data}
                 loading={recordsQuery.isLoading}
                 error={recordsQuery.isError}

@@ -10,9 +10,13 @@ import {
 } from "~/utils/page/repo-project-status";
 import RepoDashboardProjectStatusChart from "./RepoDashboardProjectStatusChart";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusFileTypesPanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusFileTypesPanel({ status }: Props) {
+export default function RepoDashboardProjectStatusFileTypesPanel({
+    status,
+}: RepoDashboardProjectStatusFileTypesPanelProps) {
     const { filesQuery, files, fileTypeData } = status;
     return (
         <DashboardPanelLayout

@@ -1,8 +1,9 @@
 import contributionClient from "../client/contribution.client";
 import { redisClient } from "../infra/redis/redisClient";
-import { GithubCommitActivity } from "../types/contribution";
 import CommonError from "../utils/common-error";
 import { getGithubCommitActivity } from "../utils/contribution.util";
+import redisRepository from "../repository/redis.repository";
+import { githubCommitActivityCacheSchema } from "../schema/zod/stats-cache";
 
 const errorHandler = (error: unknown) => {
     if (error instanceof CommonError) {
@@ -20,7 +21,7 @@ const errorHandler = (error: unknown) => {
     }
 };
 
-class ContributionService {
+class ContributionServices {
     public getCommitActivity = async (
         githubAccessToken: string | undefined,
         githubUsername: string | undefined,
@@ -44,10 +45,12 @@ class ContributionService {
                 : `commitActivity:${githubUsername}:${redisFrom}${redisTo}`;
             // 사용자 토큰의 권한에 따라 결과가 달라지므로 공용 캐시를 사용하지 않는다.
             const useCache = !(publicCache && githubAccessToken);
-            const cachedData = useCache ? await redisClient.get(cacheKey) : null;
+            const cachedData = useCache
+                ? await redisRepository.get(cacheKey, githubCommitActivityCacheSchema)
+                : null;
             if (cachedData) {
                 console.log("Serving cached commit activity data");
-                return JSON.parse(cachedData) as GithubCommitActivity;
+                return cachedData;
             }
 
             if (!githubUsername) {
@@ -76,5 +79,5 @@ class ContributionService {
     };
 }
 
-const contributionService = new ContributionService();
+const contributionService = new ContributionServices();
 export default contributionService;

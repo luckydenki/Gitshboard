@@ -5,7 +5,7 @@
  * link : https://docs.github.com/en/graphql/reference/queries#search
  */
 export const githubSearchUsersQuery = /* GraphQL */ `
-    query SearchUsers($searchQuery: String!, $first: Int!, $after: String) {
+    query GetSearchUsers($searchQuery: String!, $first: Int!, $after: String) {
         search(query: $searchQuery, type: USER, first: $first, after: $after) {
             userCount
             pageInfo {

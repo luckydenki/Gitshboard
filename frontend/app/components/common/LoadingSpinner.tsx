@@ -14,12 +14,17 @@ const loadingSpinnerTV = tv({
     defaultVariants: { size: "md", showLabel: false },
 });
 
-type Props = VariantProps<typeof loadingSpinnerTV> & {
+type LoadingSpinnerProps = VariantProps<typeof loadingSpinnerTV> & {
     label?: string;
     className?: string;
 };
 
-export default function LoadingSpinner({ size, showLabel, label = "로딩 중", className }: Props) {
+export default function LoadingSpinner({
+    size,
+    showLabel,
+    label = "로딩 중",
+    className,
+}: LoadingSpinnerProps) {
     const styles = loadingSpinnerTV({ size, showLabel });
     return (
         <span

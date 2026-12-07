@@ -1,9 +1,7 @@
 import OrgDashboardProfileArticle from "./OrgDashboardProfileArticle";
-import { AccountDashboard } from "~/components/compound/AccountDashboardProfile";
+import AccountDashboard from "~/components/compound/AccountDashboardProfile";
 
-export default function OrgDashbaordProfileSection({
-    profile,
-}: {
+type OrgDashbaordProfileSectionProps = {
     profile: {
         avatarUrl: string;
         login: string;
@@ -15,7 +13,9 @@ export default function OrgDashbaordProfileSection({
         memberCount: number | null;
         repositoryCount: number;
     };
-}) {
+};
+
+export default function OrgDashbaordProfileSection({ profile }: OrgDashbaordProfileSectionProps) {
     return (
         <>
             <AccountDashboard.SectionLayout>

@@ -3,11 +3,12 @@ import { User } from "@prisma/client";
 import { Response, NextFunction } from "express";
 import { AuthRequest, UserWithAccessToken } from "../types/middlewares/auth";
 import { prisma } from "../app";
-import { EncryptedToken, getDecryptToken } from "../utils/encrypt";
+import { getDecryptToken } from "../utils/encrypt";
 import userRepository from "../repository/user.repository";
 import redisRepository from "../repository/redis.repository";
 import { CommonErrorResponse } from "../types/middlewares/common";
 import CommonError from "../utils/common-error";
+import { cachedUserSchema } from "../schema/zod/auth";
 
 /**
  * JWT 토큰(우리 서버용 토큰)을 검증하여 인증된 사용자임을 확인하는 미들웨어
@@ -113,25 +114,10 @@ export async function authUser(req: AuthRequest, res: Response, next: NextFuncti
 
         //const redisStart = performance.now();
         //redis 에 cache된 사용자 정보가 있는지 확인합니다.
-        const cachedUser = await redisRepository.get<{
-            id: number;
-            githubId: number;
-            githubUsername: string;
-            encryptedToken: EncryptedToken;
-        }>(`gitshboard:user:${userId}`);
+        const cachedUser = await redisRepository.get(`gitshboard:user:${userId}`, cachedUserSchema);
 
         if (cachedUser) {
             console.log("Redis hit : user", cachedUser);
-            if (cachedUser.encryptedToken === null) {
-                const errorResponse: CommonErrorResponse = {
-                    status: 404,
-                    type: "user not found",
-                    title: "user not found",
-                    detail: "사용자를 찾는 중 오류가 발생했습니다. 사용자를 찾을 수 없습니다.",
-                };
-                throw new CommonError(errorResponse);
-            }
-
             const { id, githubId, githubUsername, encryptedToken } = cachedUser;
             const githubAccessToken = getDecryptToken(encryptedToken, githubId); //복호화 테스트
 

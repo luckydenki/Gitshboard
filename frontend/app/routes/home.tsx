@@ -1,9 +1,7 @@
+import { HomeGroup } from "~/components/page/home/group/Home";
 import type { Route } from "../+types/root";
-import MainLogo from "../components/page/home/MainLogo";
-import SearchBar from "../components/page/home/SearchBar";
-import HomeBoardList from "../components/page/home/HomeBoardList";
+
 import useChangeLogRSS from "../hooks/useChangeLogRSS";
-import GitHubBlogBanner from "~/components/page/home/GitHubBlogBanner";
 
 export function meta({}: Route.MetaArgs) {
     return [{ title: "Gitshboard" }, { name: "description", content: "GitHub Dashboard login" }];
@@ -21,19 +19,19 @@ export default function Home() {
     return (
         <main className="flex flex-col items-center gap-4 py-32 [&>section]:items-center">
             <section className="relative flex w-full flex-col pb-12">
-                <MainLogo />
-                <SearchBar />
+                <HomeGroup.MainLogo />
+                <HomeGroup.SearchBar />
             </section>
             <section className="flex w-full min-w-0 flex-col gap-12">
-                <GitHubBlogBanner />
+                <HomeGroup.GitHubBlogBanner />
 
                 <section className="grid w-full grid-cols-1 gap-8 lg:grid-cols-2">
-                    <HomeBoardList
+                    <HomeGroup.BoardList
                         boardTitle="깃허브 ChangeLog"
                         data={data ?? []}
                         isLoading={isLoading}
                     />
-                    <HomeBoardList
+                    <HomeGroup.BoardList
                         boardTitle="Gitshboard 패치노트"
                         data={[]}
                         isLoading={isLoading}

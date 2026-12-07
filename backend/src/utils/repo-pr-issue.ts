@@ -1,4 +1,4 @@
-import RepoCommitStatusProcessor from "../processor/repo-commit-status.processor";
+import RepoCommitStatusProcessors from "../processors/repo-commit-status.processors";
 import type {
     DashboardPeriod,
     Distribution,
@@ -57,14 +57,14 @@ export function issueStats(
     const issues = items.filter((issue) => !issue.pull_request);
     const open = issues.filter((issue) => issue.state === "open");
     const closed = issues.filter((issue) => issue.state === "closed");
-    const endDate = RepoCommitStatusProcessor.localParts(period.to, timezone).date;
+    const endDate = RepoCommitStatusProcessors.localParts(period.to, timezone).date;
     const weeks = [28, 21, 14, 7].map((days) => ({
-        from: RepoCommitStatusProcessor.midnight(
-            RepoCommitStatusProcessor.moveDate(endDate, -days),
+        from: RepoCommitStatusProcessors.midnight(
+            RepoCommitStatusProcessors.moveDate(endDate, -days),
             timezone,
         ),
-        to: RepoCommitStatusProcessor.midnight(
-            RepoCommitStatusProcessor.moveDate(endDate, 7 - days),
+        to: RepoCommitStatusProcessors.midnight(
+            RepoCommitStatusProcessors.moveDate(endDate, 7 - days),
             timezone,
         ),
         opened: 0,

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import RepoCommunicationCollection from "../services/repo-communication.collection";
 import type GithubRepoCommunicationClient from "../client/repo-communication.client";
-const fake = (methods: object) => methods as GithubRepoCommunicationClient;
+const fake = (methods: object) =>
+    methods as ReturnType<typeof GithubRepoCommunicationClient.forRepository>;
 describe("communication collection", () => {
     it("collects comment and reply cursors while skipping empty reply lists", async () => {
         const comments = vi
@@ -44,7 +45,7 @@ describe("communication collection", () => {
                     },
                 },
             });
-        const rows = await new RepoCommunicationCollection(
+        const rows = await RepoCommunicationCollection.forRequest(
             fake({ comments }),
             Date.now() + 40000,
         ).comments("discussion");
@@ -58,23 +59,24 @@ describe("communication collection", () => {
     it("shares the original deadline and makes no calls after expiration", async () => {
         const comments = vi.fn(),
             discussions = vi.fn();
-        const c = new RepoCommunicationCollection(fake({ comments, discussions }), Date.now() - 1);
+        const c = RepoCommunicationCollection.forRequest(
+            fake({ comments, discussions }),
+            Date.now() - 1,
+        );
         await expect(c.comments("id")).rejects.toThrow("collection_limit");
         expect((await c.discussions()).complete).toBe(false);
         expect(comments).not.toHaveBeenCalled();
         expect(discussions).not.toHaveBeenCalled();
     });
     it("caps discussion pagination at sixty pages", async () => {
-        const discussions = vi
-            .fn()
-            .mockResolvedValue({
-                repository: {
-                    hasDiscussionsEnabled: true,
-                    discussionCategories: { nodes: [] },
-                    discussions: { nodes: [], pageInfo: { hasNextPage: true, endCursor: "next" } },
-                },
-            });
-        const r = await new RepoCommunicationCollection(
+        const discussions = vi.fn().mockResolvedValue({
+            repository: {
+                hasDiscussionsEnabled: true,
+                discussionCategories: { nodes: [] },
+                discussions: { nodes: [], pageInfo: { hasNextPage: true, endCursor: "next" } },
+            },
+        });
+        const r = await RepoCommunicationCollection.forRequest(
             fake({ discussions }),
             Date.now() + 40000,
         ).discussions();

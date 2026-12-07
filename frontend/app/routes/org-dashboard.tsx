@@ -1,11 +1,13 @@
+import { OrgDashboardGroup } from "~/components/page/org-dashboard/group/OrgDashboard";
+import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
 import { useState } from "react";
 import { Outlet, useParams } from "react-router";
-import { CommonBackground } from "~/components/common/CommonBackground";
-import OrgDashboardProfileSection from "~/components/page/org-dashboard/OrgDashboardProfileSection";
+import CommonBackground from "~/components/common/CommonBackground";
+
 import AccountDashboardNavigationSection from "~/components/common/AccountDashboard/AccountDashboardNavigationSection";
-import { AccountDashboardProfileSkeleton } from "~/components/page/user-dashboard/UserDashboardProfileSection";
+
 import useOrgDashboardProfile from "~/hooks/useOrgDashboardProfile";
-import { DashboardLayout } from "~/components/common/AccountDashboard/AccountDashboardLayout";
+import DashboardLayout from "~/components/common/AccountDashboard/AccountDashboardLayout";
 
 export enum EHomeDashboardMenu {
     "최근 활동" = 0,
@@ -51,10 +53,10 @@ export default function OrgDashboard() {
 
             <CommonBackground />
             <DashboardLayout>
-                {isLoading && <AccountDashboardProfileSkeleton />}
+                {isLoading && <UserDashboardGroup.ProfileSkeleton />}
                 {isError && <p role="alert">조직 프로필을 불러오지 못했습니다.</p>}
                 {profile && (
-                    <OrgDashboardProfileSection
+                    <OrgDashboardGroup.ProfileSection
                         profile={{
                             avatarUrl: profile.avatarUrl,
                             githubUrl: profile.url,

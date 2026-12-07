@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import UserDevelopStyleProcess from "../processor/user-develop-style.processor";
+import UserDevelopStyleProcessors from "../processors/user-develop-style.processors";
 describe("공개 활동 집계", () => {
     it("UTC 23시는 한국 시간 다음날 8시로 집계하고 PR 생성만 센다", () => {
-        const result = UserDevelopStyleProcess.summarizeDevelopActivity(
+        const result = UserDevelopStyleProcessors.summarizeDevelopActivity(
             [
                 {
                     type: "PullRequestEvent",
@@ -29,7 +29,7 @@ describe("공개 활동 집계", () => {
         });
     });
     it("빈 결과는 24시간과 7요일의 0이며 외부 활동만 기여로 센다", () => {
-        const result = UserDevelopStyleProcess.summarizeDevelopActivity(
+        const result = UserDevelopStyleProcessors.summarizeDevelopActivity(
             [
                 {
                     type: "WatchEvent",
@@ -48,7 +48,7 @@ describe("공개 활동 집계", () => {
 });
 
 it("언어 바이트를 합산하고 전체 기준 Top5와 기타 비율을 계산", () => {
-    const result = UserDevelopStyleProcess.summarizeRepositories([
+    const result = UserDevelopStyleProcessors.summarizeRepositories([
         { languages: { A: 50, B: 20, C: 10 }, topics: ["react"] },
         { languages: { A: 10, D: 5, E: 3, F: 2 }, topics: ["react", "typescript"] },
     ]);
@@ -58,7 +58,7 @@ it("언어 바이트를 합산하고 전체 기준 Top5와 기타 비율을 계�
     expect(result.topics[0]).toEqual({ name: "react", count: 2 });
 });
 it("저장소가 없으면 언어·토픽이 비고 기타 비율은 0", () => {
-    expect(UserDevelopStyleProcess.summarizeRepositories([])).toEqual({
+    expect(UserDevelopStyleProcessors.summarizeRepositories([])).toEqual({
         languages: [],
         topics: [],
         otherPercentage: 0,

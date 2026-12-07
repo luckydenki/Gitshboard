@@ -3,9 +3,11 @@
 
 import type { IconType } from "react-icons";
 
-export const AccountStatsLayout = ({ children }: { children: React.ReactNode }) => {
+type AccountStatsProps = { children: React.ReactNode };
+
+export default function AccountStats({ children }: AccountStatsProps) {
     return <dl className="flex flex-wrap gap-4 border-t border-gray-300 pt-5">{children}</dl>;
-};
+}
 
 export interface AccountStatsItemProps {
     icon: IconType;
@@ -25,6 +27,4 @@ export const AccountStatsItem = ({ icon: Icon, label, value }: AccountStatsItemP
 };
 
 //그것들이 하나의 묶음으로서 쓰인다는 것을 만들기 위해 이렇게 사용하기도 함
-export const AccountStats = Object.assign(AccountStatsLayout, {
-    Item: AccountStatsItem,
-});
+AccountStats.Item = AccountStatsItem;

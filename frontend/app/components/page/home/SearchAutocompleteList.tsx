@@ -5,18 +5,32 @@ import type { UserSearchData, UserSearchItem } from "~/types/search/user-search"
 import type { ISearchFilterCategory } from "./SearchBar";
 import { Link, useNavigate } from "react-router";
 
+type SearchAutoCompleteUserItemProps = {
+    e: UserSearchItem;
+    refCallback?: (e: HTMLButtonElement) => void;
+};
+
+type SearchAutoCompleteRepoItemProps = {
+    e: RepositorySearchItem;
+    dayString: string;
+    refCallback?: (e: HTMLButtonElement) => void;
+};
+
+type SearchAutocompleteListProps = {
+    category: ISearchFilterCategory;
+    searchResult: SearchResult;
+    isLoadingMax: boolean;
+    isLoadingFull: boolean;
+    isLoadingMore: boolean;
+    onLoadMore: () => void;
+};
+
 export type SearchResult = {
     user?: Pick<UserSearchData, "items" | "total_count">;
     repo?: Pick<RepositorySearchData, "items" | "total_count">;
 };
 
-const SearchAutoCompleteUserItem = ({
-    e,
-    refCallback,
-}: {
-    e: UserSearchItem;
-    refCallback?: (e: HTMLButtonElement) => void;
-}) => {
+const SearchAutoCompleteUserItem = ({ e, refCallback }: SearchAutoCompleteUserItemProps) => {
     const navigate = useNavigate();
     //  console.log("e.login", e.login);
     return (
@@ -53,11 +67,7 @@ const SearchAutoCompleteRepoItem = ({
     e,
     dayString,
     refCallback,
-}: {
-    e: RepositorySearchItem;
-    dayString: string;
-    refCallback?: (e: HTMLButtonElement) => void;
-}) => {
+}: SearchAutoCompleteRepoItemProps) => {
     const navigate = useNavigate();
     return (
         <button
@@ -123,14 +133,7 @@ export default function SearchAutocompleteList({
     isLoadingFull,
     isLoadingMore,
     onLoadMore,
-}: {
-    category: ISearchFilterCategory;
-    searchResult: SearchResult;
-    isLoadingMax: boolean;
-    isLoadingFull: boolean;
-    isLoadingMore: boolean;
-    onLoadMore: () => void;
-}) {
+}: SearchAutocompleteListProps) {
     const listRootElement = useRef<HTMLUListElement>(null);
     const lastItemElement = useRef<Element>(null);
 

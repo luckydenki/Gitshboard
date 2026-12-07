@@ -1,7 +1,5 @@
+import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
 import PanelLayout from "~/components/common/DashboardPanelLayout";
-import UserDashboardInterestsViewedList from "~/components/page/user-dashboard/UserDashboardInterestsViewedList";
-import UserDashboardInterestsRecommendationsSection from "~/components/page/user-dashboard/UserDashboardInterestsRecommendationsSection";
-import UserDashboardInterestsTopicsChart from "~/components/page/user-dashboard/UserDashboardInterestsTopicsChart";
 
 export default function UserDashboardInterestsSection() {
     return (
@@ -32,15 +30,15 @@ export default function UserDashboardInterestsSection() {
                     <section className="min-w-0">
                         <h4 className="text-lg font-medium">많이 살펴본 주제</h4>
                         <p className="text-sm text-gray-500">조회 기록 기준</p>
-                        <UserDashboardInterestsTopicsChart />
+                        <UserDashboardGroup.Interests.TopicsChart />
                     </section>
                 </div>
             </PanelLayout>
             <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-2">
-                <UserDashboardInterestsViewedList kind="repositories" />
-                <UserDashboardInterestsViewedList kind="users" />
+                <UserDashboardGroup.Interests.ViewedList kind="repositories" />
+                <UserDashboardGroup.Interests.ViewedList kind="users" />
             </div>
-            <UserDashboardInterestsRecommendationsSection />
+            <UserDashboardGroup.Interests.RecommendationsSection />
             <p className="text-xs leading-5 text-gray-500">
                 이 화면의 조회 기록과 추천은 디자인을 위한 예시입니다. 관심사는 전적을 조회하는
                 사용자의 사이트 이용 기록을 기준으로 표시할 수 있어요.

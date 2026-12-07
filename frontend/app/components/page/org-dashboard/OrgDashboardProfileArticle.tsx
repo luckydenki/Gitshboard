@@ -1,6 +1,18 @@
 import { FiUsers, FiBook } from "react-icons/fi";
-import { AccountStats } from "~/components/compound/AccountStats";
-import { AccountDashboard } from "~/components/compound/AccountDashboardProfile";
+import AccountStats from "~/components/compound/AccountStats";
+import AccountDashboard from "~/components/compound/AccountDashboardProfile";
+
+type OrgDashboardProfileArticleProps = {
+    login: string;
+    name: string;
+    location: string;
+    link: Array<string>;
+    introduce: string;
+    githubUrl: string;
+    avatarUrl: string;
+    memberCount: number | null;
+    repositoryCount: number;
+};
 
 export default function OrgDashboardProfileArticle({
     login,
@@ -12,17 +24,7 @@ export default function OrgDashboardProfileArticle({
     avatarUrl,
     memberCount,
     repositoryCount,
-}: {
-    login: string;
-    name: string;
-    location: string;
-    link: Array<string>;
-    introduce: string;
-    githubUrl: string;
-    avatarUrl: string;
-    memberCount: number | null;
-    repositoryCount: number;
-}) {
+}: OrgDashboardProfileArticleProps) {
     return (
         //이렇게 하려니 관리하기 개짜증나네요 Compound 패턴이 진지하게 마려움
         <AccountDashboard.ArticleLayout>

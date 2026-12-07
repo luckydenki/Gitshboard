@@ -1,11 +1,27 @@
-import CommonError from "./common-error";
+import { dateYYYYMMDDSchema, dateKebabCaseSchema } from "../schema/zod/date";
 
+/**
+ * isYYYYMMDD: 날짜 문자열의 YYYYMMDD 형식만 확인합니다.
+ * @param value 검사할 문자열.
+ * @returns 숫자 8자리이면 true. 실제 달력 날짜는 검사하지 않습니다.
+ * @example isYYYYMMDD("20261202") // true
+ * @example isYYYYMMDD("2026-12-02") // false
+ * @see backend/src/test/date-schema.test.ts
+ */
 export const isYYYYMMDD = (value: string): boolean => {
-    return /^\d{8}$/.test(value);
+    return dateYYYYMMDDSchema.safeParse(value).success;
 };
 
+/**
+ * isDateKebabCase: 날짜 문자열의 YYYY-MM-DD 형식만 확인합니다.
+ * @param value 검사할 문자열.
+ * @returns 지정된 형식이면 true. 실제 달력 날짜는 검사하지 않습니다.
+ * @example isDateKebabCase("2026-12-02") // true
+ * @example isDateKebabCase("20261202") // false
+ * @see backend/src/test/date-schema.test.ts
+ */
 export const isDateKebabCase = (value: string): boolean => {
-    return /^\d{4}-\d{2}-\d{2}$/.test(value);
+    return dateKebabCaseSchema.safeParse(value).success;
 };
 
 /**

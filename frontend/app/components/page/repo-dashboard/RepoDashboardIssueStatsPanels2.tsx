@@ -1,15 +1,6 @@
 import type { View } from "./RepoDashboardIssueStatsSection";
 
-export default function RepoDashboardIssueStatsPanels2({
-    issueTypes,
-    milestones,
-    issueAssignments,
-    issueCommentDistribution,
-    issueCloseReasons,
-    barWidths,
-    summary,
-    popular,
-}: Pick<
+type RepoDashboardIssueStatsPanels2Props = Pick<
     View,
     | "issueTypes"
     | "milestones"
@@ -19,7 +10,18 @@ export default function RepoDashboardIssueStatsPanels2({
     | "barWidths"
     | "summary"
     | "popular"
->) {
+>;
+
+export default function RepoDashboardIssueStatsPanels2({
+    issueTypes,
+    milestones,
+    issueAssignments,
+    issueCommentDistribution,
+    issueCloseReasons,
+    barWidths,
+    summary,
+    popular,
+}: RepoDashboardIssueStatsPanels2Props) {
     return (
         <>
             <article className="bg-panel flex w-full flex-col gap-4 rounded-lg border border-gray-300 p-6 md:w-[calc(50%-0.75rem)] xl:w-[calc(33.333333%-1rem)]">

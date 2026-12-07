@@ -2,10 +2,10 @@ import type { EChartsOption } from "echarts";
 import EChartsReact from "echarts-for-react";
 import { formatCommitNumber } from "~/utils/page/repo-commit-status";
 
-type Props = { buckets: { startHour: number; count: number }[] };
+type RepoCommitStatusTimeChartProps = { buckets: { startHour: number; count: number }[] };
 
 /** 최근 완료된 90일의 4시간대별 커밋 수를 보여줍니다. */
-export default function RepoCommitStatusTimeChart({ buckets }: Props) {
+export default function RepoCommitStatusTimeChart({ buckets }: RepoCommitStatusTimeChartProps) {
     const option: EChartsOption = {
         animation: false,
         grid: { left: 38, right: 12, top: 18, bottom: 30 },

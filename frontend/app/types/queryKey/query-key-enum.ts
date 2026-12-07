@@ -45,28 +45,34 @@
  *
  */
 /** REPO_COMMUNICATION: /api/repos/:owner/:repo/communication/:endpoint 집계. */
+
+import z from "zod";
+
 /** USER_DEVELOP_STYLE: GET /api/users/:login/develop-style 공개 개발 성향. */
-export enum QueryKeys {
-    USER_DEVELOP_STYLE = "user-develop-style",
-    REPO_COMMUNICATION = "repo-communication",
-    REPO_DASHBOARD_ISSUE_STATS = "repo-dashboard-issue-stats",
-    REPO_DASHBOARD_PULL_REQUEST_STATS = "repo-dashboard-pull-request-stats",
-    REPO_DASHBOARD_POPULAR_ISSUES = "repo-dashboard-popular-issues",
-    REPO_DASHBOARD_READMES = "repo-dashboard-readmes",
-    REPO_DASHBOARD_README_CONTENT = "repo-dashboard-readme-content",
-    AUTH_CHECK = "auth-check",
-    SEARCH_RESULT = "search-results",
-    ORG_DASHBOARD_REPOSITORIES = "org-dashboard-repositories",
-    REPO_DASHBOARD_COMMIT_ACTIVITY = "repo-dashboard-commit-activity",
-    REPO_DASHBOARD_PR_ISSUE_ACTIVITY = "repo-dashboard-pr-issue-activity",
-    REPO_DASHBOARD_ACTIVITY_BRANCHES = "repo-dashboard-activity-branches",
-    REPO_DASHBOARD_ACTIVITY_SUMMARY = "repo-dashboard-activity-summary",
-    REPO_DASHBOARD_PROJECT_OVERVIEW = "repo-dashboard-project-overview",
-    REPO_DASHBOARD_PROJECT_FILES = "repo-dashboard-project-files",
-    REPO_DASHBOARD_PROJECT_BRANCHES = "repo-dashboard-project-branches",
-    REPO_DASHBOARD_PROJECT_HISTORY = "repo-dashboard-project-history",
-    REPO_DASHBOARD_PROJECT_PARTICIPATION = "repo-dashboard-project-participation",
-    REPO_DASHBOARD_PROJECT_DEPLOYMENTS = "repo-dashboard-project-deployments",
-    REPO_DASHBOARD_COMMIT_STATUS_OVERVIEW = "repo-dashboard-commit-status-overview",
-    REPO_DASHBOARD_COMMIT_STATUS_RECORDS = "repo-dashboard-commit-status-records",
-}
+export const QueryKeySchema = z.enum({
+    USER_DEVELOP_STYLE: "user-develop-style",
+    REPO_COMMUNICATION: "repo-communication",
+    REPO_DASHBOARD_ISSUE_STATS: "repo-dashboard-issue-stats",
+    REPO_DASHBOARD_PULL_REQUEST_STATS: "repo-dashboard-pull-request-stats",
+    REPO_DASHBOARD_POPULAR_ISSUES: "repo-dashboard-popular-issues",
+    REPO_DASHBOARD_READMES: "repo-dashboard-readmes",
+    REPO_DASHBOARD_README_CONTENT: "repo-dashboard-readme-content",
+    AUTH_CHECK: "auth-check",
+    SEARCH_RESULT: "search-results",
+    ORG_DASHBOARD_REPOSITORIES: "org-dashboard-repositories",
+    REPO_DASHBOARD_COMMIT_ACTIVITY: "repo-dashboard-commit-activity",
+    REPO_DASHBOARD_PR_ISSUE_ACTIVITY: "repo-dashboard-pr-issue-activity",
+    REPO_DASHBOARD_ACTIVITY_BRANCHES: "repo-dashboard-activity-branches",
+    REPO_DASHBOARD_ACTIVITY_SUMMARY: "repo-dashboard-activity-summary",
+    REPO_DASHBOARD_PROJECT_OVERVIEW: "repo-dashboard-project-overview",
+    REPO_DASHBOARD_PROJECT_FILES: "repo-dashboard-project-files",
+    REPO_DASHBOARD_PROJECT_BRANCHES: "repo-dashboard-project-branches",
+    REPO_DASHBOARD_PROJECT_HISTORY: "repo-dashboard-project-history",
+    REPO_DASHBOARD_PROJECT_PARTICIPATION: "repo-dashboard-project-participation",
+    REPO_DASHBOARD_PROJECT_DEPLOYMENTS: "repo-dashboard-project-deployments",
+    REPO_DASHBOARD_COMMIT_STATUS_OVERVIEW: "repo-dashboard-commit-status-overview",
+    REPO_DASHBOARD_COMMIT_STATUS_RECORDS: "repo-dashboard-commit-status-records",
+} as const);
+
+export const QueryKeys = QueryKeySchema.enum;
+export type QueryKeys = z.infer<typeof QueryKeySchema>;

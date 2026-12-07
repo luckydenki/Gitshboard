@@ -3,20 +3,28 @@ import service from "../services/repo-project.services";
 import type { AuthRequest } from "../types/middlewares/auth";
 import type { CommonErrorResponse, CommonResponse } from "../types/middlewares/common";
 import CommonError from "../utils/common-error";
+import { repoParamsSchema } from "../schema/zod/repo";
 
 class RepoProjectControllers {
-    private handle<T>(load: (request: { owner: unknown; repo: unknown; token?: string }) => Promise<T>) {
+    private handle<T>(
+        load: (request: { owner: string; repo: string; token?: string }) => Promise<T>,
+    ) {
         return async (req: AuthRequest, res: Response) => {
-            const { owner, repo } = req.params;
             res.set("Cache-Control", "private, no-store");
             try {
+                const paramsResult = repoParamsSchema.safeParse(req.params);
+                if (!paramsResult.success) {
+                    throw CommonError.create400Error("저장소 소유자와 이름을 확인해 주세요.");
+                }
+                const { owner, repo } = paramsResult.data;
                 const data = await load({ owner, repo, token: req.user?.githubAccessToken });
                 const commonResponse: CommonResponse<T> = { success: true, status: 200, data };
                 res.json(commonResponse);
             } catch (error) {
-                const errorResponse: CommonErrorResponse = error instanceof CommonError
-                    ? error
-                    : CommonError.create500Error("프로젝트 현황을 불러오지 못했습니다.");
+                const errorResponse: CommonErrorResponse =
+                    error instanceof CommonError
+                        ? error
+                        : CommonError.create500Error("프로젝트 현황을 불러오지 못했습니다.");
                 res.status(errorResponse.status).json(errorResponse);
             }
         };

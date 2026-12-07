@@ -3,9 +3,13 @@ import RepoDashboardProjectStatusQueryState from "./RepoDashboardProjectStatusQu
 import type useRepoDashboardProjectStatusPanels from "~/hooks/api/useRepoDashboardProjectStatusPanels";
 import { FiCheck } from "react-icons/fi";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusHealthPanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusHealthPanel({ status }: Props) {
+export default function RepoDashboardProjectStatusHealthPanel({
+    status,
+}: RepoDashboardProjectStatusHealthPanelProps) {
     const { filesQuery, files } = status;
     return (
         <DashboardPanelLayout

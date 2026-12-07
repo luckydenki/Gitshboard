@@ -3,10 +3,13 @@ import EChartsReact from "echarts-for-react";
 import type { CommitStatusCodeWeek } from "~/types/response/repo-commit-status";
 import { formatCommitNumber, formatCommitWeek } from "~/utils/page/repo-commit-status";
 
-type Props = { points: CommitStatusCodeWeek[]; timezone: string };
+type RepoCommitStatusCodeChangeChartProps = { points: CommitStatusCodeWeek[]; timezone: string };
 
 /** 주별 순 코드 변화량과 각 주의 추가·삭제 줄 수를 보여줍니다. */
-export default function RepoCommitStatusCodeChangeChart({ points, timezone }: Props) {
+export default function RepoCommitStatusCodeChangeChart({
+    points,
+    timezone,
+}: RepoCommitStatusCodeChangeChartProps) {
     const option: EChartsOption = {
         animation: false,
         grid: { left: 56, right: 14, top: 16, bottom: 32 },

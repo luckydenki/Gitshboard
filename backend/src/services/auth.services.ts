@@ -11,7 +11,7 @@ export type GithubUserData = {
     user: User;
 };
 
-class AuthService {
+class AuthServices {
     public getGithubUser = async (code: string): Promise<GithubUserData | null> => {
         try {
             // Github API를 사용하여 사용자 정보 요청
@@ -83,5 +83,5 @@ class AuthService {
     };
 }
 
-const authService = new AuthService();
+const authService = new AuthServices();
 export default authService;

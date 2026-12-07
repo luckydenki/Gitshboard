@@ -7,13 +7,13 @@ import RepoDashboardPullRequestStatsPanels2 from "./RepoDashboardPullRequestStat
 
 import { RepoPrIssueMetricRetry, RepoPrIssueMetricSkeleton } from "./RepoPrIssueMetricArticle";
 
-type Props = {
+type RepoDashboardPullRequestStatsSectionProps = {
     data?: GetRepoPullRequestStatsData;
     loading?: boolean;
     error?: string;
     onRetry?: () => void;
 };
-function useView({ data }: Props) {
+function useView({ data }: RepoDashboardPullRequestStatsSectionProps) {
     const totals = data?.totals.value;
     const overview = data?.overview.value;
     const size = data?.sizeStats.value;
@@ -116,7 +116,9 @@ function useView({ data }: Props) {
     };
 }
 export type View = ReturnType<typeof useView>;
-export default function RepoDashboardPullRequestStatsSection(props: Props) {
+export default function RepoDashboardPullRequestStatsSection(
+    props: RepoDashboardPullRequestStatsSectionProps,
+) {
     const view = useView(props);
     const { pullRequestTotals } = view;
     const partial = [

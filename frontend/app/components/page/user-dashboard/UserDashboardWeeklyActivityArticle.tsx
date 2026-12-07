@@ -2,17 +2,19 @@ import type { EChartsOption } from "echarts";
 import EChartsReact from "echarts-for-react";
 import type { UserCommitActivity } from "~/hooks/useUserDashboard";
 
+type UserDashboardWeeklyActivityArticleProps = {
+    data?: UserCommitActivity;
+    isLoading: boolean;
+    isError: boolean;
+    weekStart: string;
+};
+
 export default function UserDashboardWeeklyActivityArticle({
     data,
     isLoading,
     isError,
     weekStart,
-}: {
-    data?: UserCommitActivity;
-    isLoading: boolean;
-    isError: boolean;
-    weekStart: string;
-}) {
+}: UserDashboardWeeklyActivityArticleProps) {
     const days = Array.from({ length: 7 }, (_, index) => {
         const date = new Date(`${weekStart}T00:00:00Z`);
         date.setUTCDate(date.getUTCDate() + index);

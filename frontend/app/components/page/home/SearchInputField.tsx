@@ -4,17 +4,19 @@ import { searchAutoComplete } from "~/utils/page/search/AutoComplete";
 import type { ISearchFilterCategory } from "./SearchBar";
 import SearchAutocompleteList, { type SearchResult } from "./SearchAutocompleteList";
 
+type SearchInputFieldProps = {
+    category: ISearchFilterCategory;
+    searchResult: SearchResult;
+    setSearchResult: React.Dispatch<React.SetStateAction<SearchResult>>;
+    maxPage?: number;
+};
+
 export default function SearchInputField({
     category,
     searchResult,
     setSearchResult,
     maxPage = 5,
-}: {
-    category: ISearchFilterCategory;
-    searchResult: SearchResult;
-    setSearchResult: React.Dispatch<React.SetStateAction<SearchResult>>;
-    maxPage?: number;
-}) {
+}: SearchInputFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const categoryRef = useRef<typeof category>(category);
     const [perPage, setPerpage] = useState(10);

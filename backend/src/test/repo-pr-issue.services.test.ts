@@ -15,18 +15,8 @@ const github = vi.hoisted(() => ({
 
 vi.mock("../client/repo-pr-issue.client", () => ({
     repoPrIssueCollectionLimitMs: 40000,
-    default: class {
-        verifyPublicRepository = github.verifyPublicRepository;
-        issues = github.issues;
-        issueStatsPages = github.issues;
-        milestones = github.milestones;
-        pulls = github.pulls;
-        pullTotals = github.pullTotals;
-        pull = github.pull;
-        reviews = github.reviews;
-        conversation = github.conversation;
-        reviewComments = github.reviewComments;
-        closingIssues = github.closingIssues;
+    default: {
+        forRepository: () => ({ ...github, issueStatsPages: github.issues }),
     },
 }));
 
@@ -62,7 +52,7 @@ describe("PR·Issue API 서비스", () => {
                 { ...base, milestone: { number: 6 }, pull_request: {} },
             ],
         });
-        const result = await new RepoPrIssueServices("owner", "repo", "UTC").issues();
+        const result = await RepoPrIssueServices.forRepository("owner", "repo", "UTC").issues();
         expect(result.milestones.status).toBe("complete");
         expect(result.milestones.value?.map((row) => row.number)).toEqual([6, 5, 4, 3, 2]);
         expect(result.milestones.value?.[0]).toMatchObject({ open: 1, closed: 1, percent: 50 });
@@ -99,7 +89,7 @@ describe("PR·Issue API 서비스", () => {
         });
         github.closingIssues.mockResolvedValue({ complete: true, items: ["issue-1", "issue-1"] });
 
-        const result = await new RepoPrIssueServices(
+        const result = await RepoPrIssueServices.forRepository(
             "owner",
             "repo",
             "UTC",
@@ -120,7 +110,7 @@ describe("PR·Issue API 서비스", () => {
             referencedIssues: 1,
         });
         github.reviewComments.mockResolvedValue({ complete: false, items: [] });
-        const partial = await new RepoPrIssueServices(
+        const partial = await RepoPrIssueServices.forRepository(
             "owner",
             "repo",
             "UTC",

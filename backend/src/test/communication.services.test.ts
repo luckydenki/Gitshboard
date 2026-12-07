@@ -8,18 +8,16 @@ const client = vi.hoisted(() => ({
     comments: vi.fn(),
 }));
 vi.mock("../client/repo-communication.client", () => ({
-    default: class {
-        constructor() {
-            return client;
-        }
-    },
+    default: { forRepository: () => client },
 }));
 import RepoCommunicationServices from "../services/repo-communication.services";
 beforeEach(() => vi.resetAllMocks());
 describe("communication services", () => {
     it("requests only commits in the seven day window", async () => {
         client.commits.mockResolvedValue({ data: [], headers: {} });
-        const r = await new RepoCommunicationServices("owner", "repo").get("contributors");
+        const r = await RepoCommunicationServices.forRepository("owner", "repo").get(
+            "contributors",
+        );
         const period = r.contributors?.value?.period;
         expect(client.commits).toHaveBeenCalledWith(1, period);
         expect(Date.parse(period!.to) - Date.parse(period!.from)).toBe(7 * 86400000);
@@ -30,7 +28,7 @@ describe("communication services", () => {
             data: [{ pull_request: {}, labels: ["good first issue"] }],
             headers: {},
         });
-        const r = await new RepoCommunicationServices("owner", "repo").get("onboarding");
+        const r = await RepoCommunicationServices.forRepository("owner", "repo").get("onboarding");
         expect(r.openIssues?.value).toEqual({
             total: 0,
             goodFirstIssueCount: 0,
@@ -41,13 +39,15 @@ describe("communication services", () => {
     it("rejects private repositories when using server public token", async () => {
         client.repository.mockResolvedValue({ data: { private: true } });
         await expect(
-            new RepoCommunicationServices("o", "r", "token", true).get("contributors"),
+            RepoCommunicationServices.forRepository("o", "r", "token", true).get("contributors"),
         ).rejects.toMatchObject({ status: 404 });
         expect(client.commits).not.toHaveBeenCalled();
     });
     it("distinguishes disabled discussions from empty results", async () => {
         client.discussions.mockResolvedValue({ repository: { hasDiscussionsEnabled: false } });
-        const r = await new RepoCommunicationServices("o", "r", "token").get("discussions");
+        const r = await RepoCommunicationServices.forRepository("o", "r", "token").get(
+            "discussions",
+        );
         expect(r.distribution).toMatchObject({
             status: "unavailable",
             reason: "disabled",
@@ -79,7 +79,9 @@ describe("communication services", () => {
             },
         });
         client.comments.mockRejectedValue(new Error("failed"));
-        const r = await new RepoCommunicationServices("o", "r", "token").get("discussions");
+        const r = await RepoCommunicationServices.forRepository("o", "r", "token").get(
+            "discussions",
+        );
         expect(r.distribution?.status).toBe("complete");
         expect(r.popular).toMatchObject({ status: "partial", value: null });
     });

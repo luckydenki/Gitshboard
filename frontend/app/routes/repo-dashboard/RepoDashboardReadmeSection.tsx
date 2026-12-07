@@ -1,8 +1,8 @@
+import { RepoDashboardGroup } from "~/components/page/repo-dashboard/group/RepoDashboard";
 import { useState } from "react";
 import { FiBookOpen, FiExternalLink } from "react-icons/fi";
 import { useParams } from "react-router";
-import RepoDashboardReadmeArticle from "~/components/page/repo-dashboard/RepoDashboardReadmeArticle";
-import RepoDashboardReadmeQueryState from "~/components/page/repo-dashboard/RepoDashboardReadmeQueryState";
+
 import {
     useRepoDashboardReadmeContent,
     useRepoDashboardReadmes,
@@ -23,14 +23,14 @@ export default function RepoDashboardReadmeSection() {
             aria-label="README 내용"
             className="bg-panel flex min-w-0 flex-col divide-y divide-gray-300 rounded-lg border border-gray-300 md:flex-row md:divide-x md:divide-y-0">
             {listQuery.isPending ? (
-                <RepoDashboardReadmeQueryState kind="listLoading" />
+                <RepoDashboardGroup.Readme.QueryState kind="listLoading" />
             ) : listQuery.isError ? (
-                <RepoDashboardReadmeQueryState
+                <RepoDashboardGroup.Readme.QueryState
                     kind="listError"
                     onRetry={() => void listQuery.refetch()}
                 />
             ) : documents.length === 0 ? (
-                <RepoDashboardReadmeQueryState kind="empty" />
+                <RepoDashboardGroup.Readme.QueryState kind="empty" />
             ) : (
                 <>
                     <div className="flex flex-col gap-3 p-4 md:hidden">
@@ -107,14 +107,14 @@ export default function RepoDashboardReadmeSection() {
                             )}
                         </div>
                         {contentQuery.isPending ? (
-                            <RepoDashboardReadmeQueryState kind="contentLoading" />
+                            <RepoDashboardGroup.Readme.QueryState kind="contentLoading" />
                         ) : contentQuery.isError ? (
-                            <RepoDashboardReadmeQueryState
+                            <RepoDashboardGroup.Readme.QueryState
                                 kind="contentError"
                                 onRetry={() => void contentQuery.refetch()}
                             />
                         ) : content ? (
-                            <RepoDashboardReadmeArticle content={content} />
+                            <RepoDashboardGroup.Readme.Article content={content} />
                         ) : null}
                     </div>
                 </>

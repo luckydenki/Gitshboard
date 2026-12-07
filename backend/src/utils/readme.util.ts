@@ -160,7 +160,7 @@ export const getUISize = (width: number, height: number) => {
  * @returns { displayFrom: string, displayTo: string } - YYYY-MM-DD 형식으로 변환된 문자열
  */
 export const getDisplayFromTo = (from: string, to: string) => {
-    if (!/^\d{8}$/.test(from) || !/^\d{8}$/.test(to)) {
+    if (!isYYYYMMDD(from) || !isYYYYMMDD(to)) {
         throw new Error("from과 to는 YYYYMMDD 형식이어야 합니다.");
     }
     const displayFrom = parseDateToKebabCase(from);

@@ -1,5 +1,12 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { z } from "zod";
 import type { CommonResponse } from "~/types/common-response/common";
+import {
+    getRepoActivityBranchesDtoSchema,
+    getRepoActivityDtoSchema,
+    getRepoActivitySummaryDtoSchema,
+} from "~/types/response/repo-activity";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+
 import { QueryKeys } from "~/types/queryKey/query-key-enum";
 import type {
     GetRepoActivityBranchesDto,
@@ -9,13 +16,18 @@ import type {
 
 const staleTime = 5 * 60 * 1000;
 
-async function getActivityData<T>(url: string, signal: AbortSignal, message: string): Promise<T> {
+async function getActivityData<T>(
+    url: string,
+    signal: AbortSignal,
+    message: string,
+    schema: z.ZodType<T>,
+): Promise<T> {
     const response = await fetch(url, { credentials: "include", signal });
     if (!response.ok) throw new Error(message);
 
-    const result: CommonResponse<T> = await response.json();
-    if (!result.success || !result.data) throw new Error(message);
-    return result.data;
+    const body: CommonResponse<unknown> = await response.json();
+    if (!body.success) throw new Error(message);
+    return schema.parse(body.data);
 }
 
 export type RepoDashboardActivityMode = "commits" | "pull-requests-issues";
@@ -49,6 +61,7 @@ export function useRepoDashboardActivity(
                 url + query,
                 signal,
                 "최근 전적을 불러오지 못했습니다.",
+                getRepoActivityDtoSchema,
             );
         },
         getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -74,6 +87,7 @@ export function useRepoDashboardActivitySummary(
                 `/api/repos/${encodeURIComponent(owner ?? "")}/${encodeURIComponent(repo ?? "")}/activity/summary${query}`,
                 signal,
                 "활동 요약을 불러오지 못했습니다.",
+                getRepoActivitySummaryDtoSchema,
             );
         },
     });
@@ -95,6 +109,7 @@ export function useRepoDashboardActivityBranches(owner?: string, repo?: string) 
                 `/api/repos/${encodeURIComponent(owner ?? "")}/${encodeURIComponent(repo ?? "")}/activity/branches${query}`,
                 signal,
                 "브랜치 목록을 불러오지 못했습니다.",
+                getRepoActivityBranchesDtoSchema,
             );
         },
         getNextPageParam: (lastPage) => lastPage.nextCursor,
