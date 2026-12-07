@@ -6,7 +6,7 @@ import type {
     GithubRestReposListForUserResponse,
     GithubRestReposListLanguagesResponse,
 } from "../types/github/rest/user-develop-style";
-export default class GithubUserDevelopStyleClient {
+class GithubUserDevelopStyleClient {
     private octokit = new Octokit({
         auth: process.env.PUBLIC_API_TOKEN,
         request: { timeout: 15000 },
@@ -67,3 +67,6 @@ export default class GithubUserDevelopStyleClient {
         return this.request(() => this.octokit.repos.listLanguages({ owner, repo }));
     }
 }
+
+const instance = new GithubUserDevelopStyleClient();
+export default instance;

@@ -2,6 +2,8 @@ import { FiExternalLink, FiLink, FiMapPin, FiUser } from "react-icons/fi";
 import UserDashboardFollowSection from "../../page/user-dashboard/UserDashboardFollowSection";
 import { AccountDashboardProfileArticleLayout } from "~/components/common/AccountDashboard/AccountDashboardLayout";
 
+type AccountDashboardBasicProfileSectionProps = AccountDashboardProfileSectionProps;
+
 interface UserDashboardProfileArticleProps {
     login: string;
     name: string;
@@ -32,7 +34,7 @@ export const AccountDashboardBasicProfileSection = ({
     location,
     link,
     githubUrl,
-}: AccountDashboardProfileSectionProps) => {
+}: AccountDashboardBasicProfileSectionProps) => {
     return (
         <div className="flex min-w-0 items-start justify-between gap-6 not-lg:flex-col">
             <div className="flex min-w-0 items-start gap-5 not-sm:flex-col">

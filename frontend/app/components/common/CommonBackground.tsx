@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 
-export function CommonBackground() {
+export default function CommonBackground() {
     const divref = useRef<HTMLDivElement>(null);
 
     const images = useMemo(() => {

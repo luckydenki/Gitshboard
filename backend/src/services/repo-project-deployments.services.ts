@@ -1,6 +1,9 @@
 import githubDeploymentsClient from "../client/repo-project-deployments.client";
 import type { GetRepoProjectDeploymentsData } from "../types/controllers/repo-project";
-import RepoProjectDeploymentsProcessor, { type Deployment, type Status } from "../processor/repo-project-deployments.processor";
+import RepoProjectDeploymentsProcessors, {
+    type Deployment,
+    type Status,
+} from "../processors/repo-project-deployments.processors";
 import CommonError from "../utils/common-error";
 
 const MAX_DEPLOYMENT_PAGES = 10;
@@ -17,12 +20,18 @@ class RepoProjectDeploymentsServices {
         let after: string | null = null;
         let partial = false;
         for (let page = 0; page < MAX_DEPLOYMENT_PAGES; page++) {
-            const { repository } = await githubDeploymentsClient.getDeployments({ owner, name: repo, after }, token);
+            const { repository } = await githubDeploymentsClient.getDeployments(
+                { owner, name: repo, after },
+                token,
+            );
             if (!repository || (!token && repository.visibility !== "PUBLIC")) {
                 throw CommonError.create404Error("저장소를 찾을 수 없습니다.");
             }
 
-            const selected = RepoProjectDeploymentsProcessor.selectDeployments(repository.deployments.nodes, asOf);
+            const selected = RepoProjectDeploymentsProcessors.selectDeployments(
+                repository.deployments.nodes,
+                asOf,
+            );
             for (const item of selected.selected) deployments.set(item.id, item);
             partial = partial || selected.partial;
 
@@ -40,7 +49,7 @@ class RepoProjectDeploymentsServices {
             const timeline = await this.getTimeline(deployment, token);
             records.push({ deployment, timeline });
         }
-        const summary = RepoProjectDeploymentsProcessor.summarize(records, asOf);
+        const summary = RepoProjectDeploymentsProcessors.summarize(records, asOf);
         return { ...summary, partial: partial || summary.partial };
     }
 
@@ -58,12 +67,14 @@ class RepoProjectDeploymentsServices {
 
             const { hasNextPage, endCursor } = connection.pageInfo;
             if (!hasNextPage) return [...statuses.values()];
-            if (!endCursor || requestedCursors.has(endCursor) || page === MAX_CONTINUATION_PAGES) return null;
+            if (!endCursor || requestedCursors.has(endCursor) || page === MAX_CONTINUATION_PAGES)
+                return null;
             requestedCursors.add(endCursor);
 
             try {
                 const { node } = await githubDeploymentsClient.getDeploymentStatuses(
-                    { id: deployment.id, after: endCursor }, token,
+                    { id: deployment.id, after: endCursor },
+                    token,
                 );
                 connection = node && "statuses" in node ? node.statuses : null;
             } catch {

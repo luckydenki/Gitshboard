@@ -13,6 +13,10 @@ import "./app.css";
 import useManagedQueryClient from "./hooks/useManagedQueryClient";
 import ServiceErrorPage from "./components/common/ServiceErrorPage";
 
+type LayoutProps = { children: React.ReactNode };
+
+type ErrorBoundaryProps = Route.ErrorBoundaryProps;
+
 /**
  * 글로벌 스타일과 폰트를 설정하는 링크를 반환하는 함수입니다.
  * @returns
@@ -50,7 +54,7 @@ export const meta: Route.MetaFunction = () => [
  * @param param0
  * @returns
  */
-export function Layout({ children }: { children: React.ReactNode }) {
+export const Layout = ({ children }: LayoutProps) => {
     return (
         <html lang="en">
             <head>
@@ -69,7 +73,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </body>
         </html>
     );
-}
+};
 
 //Outlet은 현재 라우트의 자식 라우트를 렌더링하는 컴포넌트.
 //루트 레벨에서는 자식 라우트를 렌더링하기 위해 Outlet을 사용함.
@@ -88,7 +92,7 @@ export default function App() {
  * @param param0
  * @returns
  */
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+export const ErrorBoundary = ({ error }: ErrorBoundaryProps) => {
     if (!isRouteErrorResponse(error) || error.status >= 500) {
         return (
             <ServiceErrorPage
@@ -110,4 +114,4 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             <p>{details}</p>
         </main>
     );
-}
+};

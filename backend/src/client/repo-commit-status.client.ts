@@ -10,6 +10,10 @@ import type {
 } from "../types/github/graphql/operations.generated";
 import CommonError from "../utils/common-error";
 import RepoUtils from "../utils/routes/repo.utils";
+import {
+    GithubGQLGetRepoCommitStatusPageInfoQuerySchema,
+    GithubGQLGetRepoCommitStatusQuerySchema,
+} from "../schema/zod/github/operations.generated";
 
 /** GitHub의 기본 브랜치 커밋 이력을 조회합니다. */
 class GithubRepoCommitStatusClient {
@@ -22,6 +26,7 @@ class GithubRepoCommitStatusClient {
                 token,
                 repoCommitStatusQuery,
                 variables,
+                GithubGQLGetRepoCommitStatusQuerySchema(),
             );
         } catch (error) {
             if (error instanceof CommonError) throw error;
@@ -51,6 +56,7 @@ class GithubRepoCommitStatusClient {
                 token,
                 repoCommitStatusPageInfoQuery,
                 variables,
+                GithubGQLGetRepoCommitStatusPageInfoQuerySchema(),
             );
         } catch (error) {
             if (error instanceof CommonError) throw error;

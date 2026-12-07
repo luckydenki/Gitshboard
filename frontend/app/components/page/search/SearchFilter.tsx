@@ -6,6 +6,25 @@ import type {
     SearchChoiceOptionsKeyType,
 } from "../home/SearchBar";
 
+type FilterOpenButtonProps = {
+    isFilterOpen: boolean;
+    setIsFilterOpen: Dispatch<SetStateAction<boolean>>;
+};
+
+type FilterOptionRadioProps = {
+    label: string;
+    value: string;
+    name: string;
+    onClick?: () => void;
+    defaultChecked?: boolean;
+};
+
+type SearchFilterProps = {
+    choice: SearchChoiceOptions;
+    category?: ISearchFilterCategory;
+    choiceHandler: (key: SearchChoiceOptionsKeyType, value: string) => void;
+};
+
 const typeFilterOptions = [
     { label: "전체", value: "", name: "type", defaultChecked: true },
     { label: "개인", value: "user", name: "type" },
@@ -27,13 +46,7 @@ const languageFilterOptions = [
     { label: "Ruby", value: "Ruby", name: "language" },
 ];
 
-const FilterOpenButton = ({
-    isFilterOpen,
-    setIsFilterOpen,
-}: {
-    isFilterOpen: boolean;
-    setIsFilterOpen: Dispatch<SetStateAction<boolean>>;
-}) => {
+const FilterOpenButton = ({ isFilterOpen, setIsFilterOpen }: FilterOpenButtonProps) => {
     return (
         <button
             type="button"
@@ -63,13 +76,7 @@ const FilterOptionRadio = ({
     name,
     onClick,
     defaultChecked,
-}: {
-    label: string;
-    value: string;
-    name: string;
-    onClick?: () => void;
-    defaultChecked?: boolean;
-}) => {
+}: FilterOptionRadioProps) => {
     return (
         <label className="border-primary group has-checked:bg-primary rounded-full border px-4 py-1 has-checked:text-white">
             {label}
@@ -91,11 +98,7 @@ export default function SearchFilter({
         value: "repos",
     },
     choiceHandler,
-}: {
-    choice: SearchChoiceOptions;
-    category?: ISearchFilterCategory;
-    choiceHandler: (key: SearchChoiceOptionsKeyType, value: string) => void;
-}) {
+}: SearchFilterProps) {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     return (

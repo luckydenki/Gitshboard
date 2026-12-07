@@ -1,6 +1,6 @@
 import type { RepoPopularIssuesDto } from "~/types/response/repo-popular-issues";
 
-type Props = {
+type RepoDashboardPopularIssueListProps = {
     data?: RepoPopularIssuesDto;
     loading: boolean;
     error: boolean;
@@ -8,13 +8,15 @@ type Props = {
     embedded?: boolean;
 };
 
+type RepoDashboardPopularIssueRetryProps = { onRetry: () => void };
+
 export default function RepoDashboardPopularIssueList({
     data,
     loading,
     error,
     onRetry,
     embedded,
-}: Props) {
+}: RepoDashboardPopularIssueListProps) {
     const content = (
         <>
             {loading ? (
@@ -65,7 +67,9 @@ export const RepoDashboardPopularIssueSkeleton = () => (
         aria-label="인기 Issue 불러오는 중"
     />
 );
-export const RepoDashboardPopularIssueRetry = ({ onRetry }: { onRetry: () => void }) => (
+export const RepoDashboardPopularIssueRetry = ({
+    onRetry,
+}: RepoDashboardPopularIssueRetryProps) => (
     <div
         role="alert"
         className="flex flex-col items-start gap-3">

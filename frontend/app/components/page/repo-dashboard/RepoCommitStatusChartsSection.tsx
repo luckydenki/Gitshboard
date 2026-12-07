@@ -8,8 +8,10 @@ import DashboardPanelLayout from "~/components/common/DashboardPanelLayout";
 import RepoCommitStatusWeeklyChart from "./RepoCommitStatusWeeklyChart";
 import RepoCommitStatusCodeChangeChart from "./RepoCommitStatusCodeChangeChart";
 import RepoCommitStatusTimeChart from "./RepoCommitStatusTimeChart";
-type Props = { overview: RepoCommitStatusOverviewDto };
-export default function RepoCommitStatusChartsSection({ overview }: Props) {
+type RepoCommitStatusChartsSectionProps = { overview: RepoCommitStatusOverviewDto };
+export default function RepoCommitStatusChartsSection({
+    overview,
+}: RepoCommitStatusChartsSectionProps) {
     const weekly = completeCommitValue(overview.weekly);
     const code = completeCommitValue(overview.codeChange);
     const time = completeCommitValue(overview.timeOfDay);

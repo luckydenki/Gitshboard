@@ -7,7 +7,7 @@ interface UserDashboardProfileSectionProps {
     profile: DashboardProfile;
 }
 
-export function AccountDashboardProfileSkeleton() {
+export const AccountDashboardProfileSkeleton = () => {
     return (
         <AccountDashboardProfileSectionLayout>
             <div aria-busy="true">
@@ -50,7 +50,7 @@ export function AccountDashboardProfileSkeleton() {
             </div>
         </AccountDashboardProfileSectionLayout>
     );
-}
+};
 
 export default function UserDashboardProfileSection({ profile }: UserDashboardProfileSectionProps) {
     const links = [

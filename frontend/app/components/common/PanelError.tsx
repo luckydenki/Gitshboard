@@ -1,6 +1,6 @@
 import { FiAlertCircle } from "react-icons/fi";
 
-type Props = {
+type PanelErrorProps = {
     title?: string;
     message?: string;
     onRetry?: () => void;
@@ -12,7 +12,7 @@ export default function PanelError({
     message = "데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     onRetry,
     retryLabel = "다시 시도",
-}: Props) {
+}: PanelErrorProps) {
     return (
         <div
             role="alert"

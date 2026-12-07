@@ -8,9 +8,13 @@ import {
     getDeploymentMetrics,
 } from "~/utils/page/repo-project-status";
 
-type Props = { status: ReturnType<typeof useRepoDashboardProjectStatusPanels> };
+type RepoDashboardProjectStatusDeploymentRhythmPanelProps = {
+    status: ReturnType<typeof useRepoDashboardProjectStatusPanels>;
+};
 
-export default function RepoDashboardProjectStatusDeploymentRhythmPanel({ status }: Props) {
+export default function RepoDashboardProjectStatusDeploymentRhythmPanel({
+    status,
+}: RepoDashboardProjectStatusDeploymentRhythmPanelProps) {
     const { deploymentsQuery, deployments } = status;
     return (
         <DashboardPanelLayout

@@ -1,8 +1,10 @@
 import PanelLayout from "~/components/common/DashboardPanelLayout";
 import { viewedRepositoriesMock, viewedUsersMock } from "~/mock/home-dashboard/dashboard-viewed";
 
-type Props = { kind: "repositories" | "users" };
-export default function UserDashboardInterestsViewedList({ kind }: Props) {
+type UserDashboardInterestsViewedListProps = { kind: "repositories" | "users" };
+export default function UserDashboardInterestsViewedList({
+    kind,
+}: UserDashboardInterestsViewedListProps) {
     const isRepositories = kind === "repositories";
     const items = isRepositories ? viewedRepositoriesMock : viewedUsersMock;
     return (

@@ -6,6 +6,7 @@ import type {
     GithubGQLGetCommitActivityQuery as GetCommitActivityQuery,
     GithubGQLGetCommitActivityQueryVariables as GetCommitActivityQueryVariables,
 } from "../types/github/graphql/operations.generated";
+import { GithubGQLGetCommitActivityQuerySchema } from "../schema/zod/github/operations.generated";
 
 class ContributionClient {
     /**
@@ -41,6 +42,7 @@ class ContributionClient {
                 githubAccessToken,
                 userCommitActivityQuery,
                 variables,
+                GithubGQLGetCommitActivityQuerySchema(),
             );
 
             if (response?.user) {

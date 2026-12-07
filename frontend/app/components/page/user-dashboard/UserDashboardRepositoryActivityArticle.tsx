@@ -2,15 +2,17 @@ import type { EChartsOption } from "echarts";
 import EChartsReact from "echarts-for-react";
 import type { UserCommitActivity } from "~/hooks/useUserDashboard";
 
+type UserDashboardRepositoryActivityArticleProps = {
+    data?: UserCommitActivity;
+    isLoading: boolean;
+    isError: boolean;
+};
+
 export default function UserDashboardRepositoryActivityArticle({
     data,
     isLoading,
     isError,
-}: {
-    data?: UserCommitActivity;
-    isLoading: boolean;
-    isError: boolean;
-}) {
+}: UserDashboardRepositoryActivityArticleProps) {
     const repositories = (data?.results ?? [])
         .map(({ repositoryName, commitCount }) => ({
             name: repositoryName,

@@ -2,13 +2,15 @@ import type { EChartsOption } from "echarts";
 import EChartsReact from "echarts-for-react";
 import { languageUsageMock } from "~/mock/home-dashboard/dashboard-develop-style";
 
+type UserDashboardDevelopStyleLanguageChartProps = {
+    languages?: { language: string; percentage: number; color: string }[];
+    otherPercentage?: number;
+};
+
 export default function UserDashboardDevelopStyleLanguageChart({
     languages = languageUsageMock,
     otherPercentage = 4,
-}: {
-    languages?: { language: string; percentage: number; color: string }[];
-    otherPercentage?: number;
-}) {
+}: UserDashboardDevelopStyleLanguageChartProps) {
     const option: EChartsOption = {
         animation: false,
         aria: {

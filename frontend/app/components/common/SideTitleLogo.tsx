@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 
+type SideTitleLogoProps = { href: string; onClick?: () => void };
+
 /**
  * 사이드바에 표시되는 로고와 제목을 렌더링하는 버튼 컴포넌트입니다.
  *
@@ -7,7 +9,7 @@ import { Link } from "react-router";
  *
  * @returns
  */
-export default function SideTitleLogo({ href, onClick }: { href: string; onClick?: () => void }) {
+export default function SideTitleLogo({ href, onClick }: SideTitleLogoProps) {
     return (
         <Link
             aria-label="Gitshboard 홈"

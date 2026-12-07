@@ -1,6 +1,15 @@
 import { Link } from "react-router";
 
-const NavigationItems = ({ menu, link }: { menu: string; link: string }) => {
+type NavigationItemsProps = { menu: string; link: string };
+
+type AccountDashboardNavigationSectionProps = {
+    menus: Array<{
+        menu: string;
+        link: string;
+    }>;
+};
+
+const NavigationItems = ({ menu, link }: NavigationItemsProps) => {
     return (
         <Link
             to={link}
@@ -16,12 +25,7 @@ const NavigationItems = ({ menu, link }: { menu: string; link: string }) => {
  */
 export default function AccountDashboardNavigationSection({
     menus,
-}: {
-    menus: Array<{
-        menu: string;
-        link: string;
-    }>;
-}) {
+}: AccountDashboardNavigationSectionProps) {
     return (
         <section className="border-lg bg-panel flex min-w-sm gap-4 px-4 py-2">
             {menus.map((e) => {

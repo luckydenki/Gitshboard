@@ -16,10 +16,13 @@ import RenderPreferredCommitTimeSVG from "../render/RenderPreferredCommitTimeSVG
 import RenderWeeklyActivitySVG from "../render/RenderWeeklyActivitySVG";
 import redisRepository from "../repository/redis.repository";
 import { RenderLocale } from "../render/locale/RenderLocale";
+import { z } from "zod";
+
+const svgCacheSchema = z.string();
 
 //TODO : 테스트 시 참고 사항 - 서비스 종속성 : contributionService, repoService
 
-class ReadmeService {
+class ReadmeServices {
     public commitActivity = async (
         githubUsername: string,
         reqWidth: number,
@@ -48,7 +51,7 @@ class ReadmeService {
                 lastKey: `${width}x${height}`,
             });
             //어차피 initFrom과 initTo는 YYYYMMDD 형식으로 들어옴
-            const cachedData = await redisRepository.get<string>(redisKey);
+            const cachedData = await redisRepository.get(redisKey, svgCacheSchema);
             if (cachedData) {
                 console.log("Serving cached SVG for commit activity chart");
                 return cachedData;
@@ -93,7 +96,7 @@ class ReadmeService {
             lastKey: `${reqWidth}x${reqHeight}`,
         });
 
-        const cachedData = await redisRepository.get<string>(redisKey);
+        const cachedData = await redisRepository.get(redisKey, svgCacheSchema);
         if (cachedData) {
             console.log("Serving cached SVG for tech distribution chart");
             return cachedData;
@@ -123,7 +126,7 @@ class ReadmeService {
             lastKey: `${reqWidth}x${reqHeight}`,
         });
 
-        const cachedData = await redisRepository.get<string>(redisKey);
+        const cachedData = await redisRepository.get(redisKey, svgCacheSchema);
         if (cachedData) {
             console.log("Serving cached SVG for preferred commit time chart");
             return cachedData;
@@ -152,7 +155,7 @@ class ReadmeService {
             additionalKey: ["svg", locale],
             lastKey: `${reqWidth}x${reqHeight}`,
         });
-        const cachedData = await redisRepository.get<string>(redisKey);
+        const cachedData = await redisRepository.get(redisKey, svgCacheSchema);
         if (cachedData) {
             console.log("Serving cached SVG for weekly commit activity chart");
             return cachedData;
@@ -173,5 +176,5 @@ class ReadmeService {
     };
 }
 
-const readmeService = new ReadmeService();
+const readmeService = new ReadmeServices();
 export default readmeService;
