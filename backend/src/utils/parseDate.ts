@@ -27,9 +27,17 @@ export const isDateKebabCase = (value: string): boolean => {
 /**
  * YYYYMMDD 형식의 문자열을 YYYY-MM-DD 형식으로 변환합니다.
  *
- * @throws {Error} - 입력 값이 YYYYMMDD 형식이 아닌 경우
- * @param value
- * @returns
+ * @param value - 구분자 없이 숫자 8자리로 표현한 날짜 문자열.
+ * @returns 하이픈으로 연도, 월, 일을 구분한 문자열.
+ * @throws 입력이 숫자 8자리 형식이 아니면 Error를 던집니다.
+ * @remarks
+ * 실제 달력 날짜의 유효성은 검사하지 않습니다. 예를 들어 `20269999`도 변환합니다.
+ * 시간대 변환이나 입력값 변경 없이 문자열의 위치만 사용합니다.
+ * @example
+ * ```ts
+ * parseDateToKebabCase("20261207"); // "2026-12-07"
+ * parseDateToKebabCase("20269999"); // "2026-99-99"
+ * ```
  */
 export const parseDateToKebabCase = (value: string): string => {
     if (!isYYYYMMDD(value)) {
