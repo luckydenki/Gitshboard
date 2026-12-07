@@ -1,0 +1,24 @@
+{
+  "name": "gitshboard-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:api": "npm --prefix ../backend run docs:openapi",
+    "generate:functions": "typedoc --options typedoc.backend.json && typedoc --options typedoc.frontend.json",
+    "generate": "npm run generate:api && npm run generate:functions",
+    "predev": "npm run generate",
+    "dev": "vitepress dev site --host 127.0.0.1 --port 4173 --strictPort"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
+    "typedoc-vitepress-theme": "^1.1.4",
+    "typescript": "^6.0.3",
+    "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "@scalar/api-reference": "^1.87.0",
+    "vue": "^3.5.47"
+  }
+}

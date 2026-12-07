@@ -1,0 +1,10 @@
+{
+  "entryPoints": ["../frontend/app/utils/page/repo-communication-retry.ts"],
+  "tsconfig": "tsconfig.frontend.json",
+  "plugin": ["typedoc-plugin-markdown", "typedoc-vitepress-theme"],
+  "out": "site/reference/frontend",
+  "docsRoot": "site",
+  "name": "프론트엔드 재시도 유틸리티",
+  "readme": "none",
+  "excludeNotDocumented": true
+}
