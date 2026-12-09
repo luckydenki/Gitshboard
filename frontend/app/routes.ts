@@ -4,8 +4,14 @@ export const RouteURL = {
     trend: "/trend",
     search: "/search",
     community: "/community",
-    settings : "/settings",
+    settings : {
+        path : "/settings",
+        permissions : "/settings/permissions"
+    }
 };
+
+//satisfies는 해당 타입으로 캐스팅하겠다는 게 아니라, 해당 타입에 알맞는지 검사만 해준다
+//실제 NestedURL은 구체적인 타입정보를 지니고 있다
 
 export default [
     layout("routes/CommonLayout.tsx", [
@@ -13,10 +19,9 @@ export default [
         route(RouteURL.trend, "routes/trend.tsx"),
         route(RouteURL.search, "routes/search.tsx"),
         route(RouteURL.community, "routes/community.tsx"),
-         route(RouteURL.settings, "routes/settings.tsx", [
-             index("./routes/settings/user-settings.tsx"),
-             route("authsettings", "routes/settings/auth-settings.tsx")
-
+         route(RouteURL.settings.path, "routes/settings.tsx", [
+             index("./routes/settings/account.tsx"),
+             route(RouteURL.settings.permissions, "routes/settings/permissions.tsx")
          ]),
         ...(import.meta.env.DEV ? [route("test", "routes/Test.tsx")] : []), //test
 
