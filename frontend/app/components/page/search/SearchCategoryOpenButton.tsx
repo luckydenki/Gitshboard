@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { ISearchFilterCategory } from "../home/SearchBar";
-import ListLayout, { ListButton } from "~/components/common/ListLayout";
+import MenuLayout, { MenuButton } from "~/components/common/MenuLayout";
 
 type SearchCategoryOpenButtonProps = {
     category: ISearchFilterCategory;
@@ -23,8 +23,8 @@ export default function SearchCategoryOpenButton({
             <div className="w-20">{category.name}</div>
 
             {isCategoryOpen && (
-                <ListLayout>
-                    <ListButton
+                <MenuLayout>
+                    <MenuButton
                         value="사용자"
                         callback={() =>
                             setCategory({
@@ -33,7 +33,7 @@ export default function SearchCategoryOpenButton({
                             })
                         }
                     />
-                    <ListButton
+                    <MenuButton
                         value="저장소"
                         callback={() =>
                             setCategory({
@@ -42,7 +42,7 @@ export default function SearchCategoryOpenButton({
                             })
                         }
                     />
-                </ListLayout>
+                </MenuLayout>
             )}
         </div>
     );

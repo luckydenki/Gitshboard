@@ -4,6 +4,7 @@ export const RouteURL = {
     trend: "/trend",
     search: "/search",
     community: "/community",
+    settings : "/settings",
 };
 
 export default [
@@ -12,7 +13,11 @@ export default [
         route(RouteURL.trend, "routes/trend.tsx"),
         route(RouteURL.search, "routes/search.tsx"),
         route(RouteURL.community, "routes/community.tsx"),
+         route(RouteURL.settings, "routes/settings.tsx", [
+             index("./routes/settings/user-settings.tsx"),
+             route("authsettings", "routes/settings/auth-settings.tsx")
 
+         ]),
         ...(import.meta.env.DEV ? [route("test", "routes/Test.tsx")] : []), //test
 
         route("repo/:legacy", "routes/repo-legacy.tsx"),

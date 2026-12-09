@@ -1,0 +1,24 @@
+import { useState } from "react";
+import type { OAuthReadScope } from "~/data/authsettings";
+
+/** 디자인 비교용 로컬 상태이며 실제 토큰의 권한을 나타내지 않습니다. */
+export default function useAuthsettingsDraft() {
+    const [selected, setSelected] = useState<OAuthReadScope[]>(["read:user"]);
+    const [reviewed, setReviewed] = useState(false);
+
+    const OnChangeScopeHandler = (scope: OAuthReadScope) => {
+        setSelected((current) =>
+            current.includes(scope)
+                ? current.filter((item) => item !== scope)
+                : [...current, scope],
+        );
+        setReviewed(false);
+    };
+    const OnClickResetHandler = () => {
+        setSelected(["read:user"]);
+        setReviewed(false);
+    };
+    const OnClickReviewHandler = () => setReviewed(true);
+
+    return { selected, reviewed, OnChangeScopeHandler, OnClickResetHandler, OnClickReviewHandler };
+}
