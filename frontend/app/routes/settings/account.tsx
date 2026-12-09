@@ -2,7 +2,7 @@
 
 
 
-export default function UserSettings(){
+export default function Account(){
 
     return(
         <>

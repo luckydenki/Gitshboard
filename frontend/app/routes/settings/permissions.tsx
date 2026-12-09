@@ -1,6 +1,6 @@
 import { AuthsettingsGroup } from "~/components/page/authsettings/group/Authsettings";
 
-export default function Authsettings() {
+export default function Permissions() {
     return (
         <div>
             <title>GitHub 권한 설정 · 설정 콘솔 - Gitshboard</title>
