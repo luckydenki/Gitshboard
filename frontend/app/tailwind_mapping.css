@@ -1,0 +1,24 @@
+@utility panel-p-sm {
+    @apply p-4
+}
+
+@utility panel-p-md {
+    @apply p-8
+}
+
+@utility panel-p-lg {
+    @apply p-12
+}
+
+
+@utility panel-py-sm {
+    @apply py-4
+}
+
+@utility panel-py-md {
+    @apply py-8
+}
+
+@utility panel-py-lg {
+    @apply py-12
+}

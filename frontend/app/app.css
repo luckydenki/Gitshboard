@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @import "./font.css";
 @import "./routes/home.css";
+@import "./tailwind_mapping.css";
 
 @theme {
-
   /* 폰트는 --font */
   --font-sans: "Pretendard", "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   
@@ -29,13 +29,11 @@
   --spacing-main-y-side : 8rem; 
   /* 반응형 크기는 --breakpoint */
 
-
-  
-
-  
-
-  
 }
+
+
+
+
 
 @layer base{
   main {
