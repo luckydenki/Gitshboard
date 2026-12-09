@@ -3,7 +3,7 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { oauthReadScopes, type OAuthReadScope } from "~/data/authsettings";
 
 const scopeLabelTV = tv({
-    base: "authsettings-scope-label",
+    base: "flex gap-2 w-48 items-center",
     variants: { compact: { true: "py-3!", false: "" } },
 });
 
@@ -20,14 +20,14 @@ export default function AuthsettingsScopeList({
     compact = false,
 }: AuthsettingsScopeListProps) {
     return (
-        <ul className="w-full flex">
+        <ul className="w-full flex gap-16">
             {scopes.map((permission) => (
                 <AuthsettingsScopeItem
                     key={permission.scope}
                     permission={permission}
                     checked={selected.includes(permission.scope)}
                     onToggle={onToggle}
-                    compact={compact}
+                    compact={true}
                 />
             ))}
         </ul>
@@ -46,13 +46,13 @@ export const AuthsettingsScopeItem = ({
     onToggle,
     compact = false,
 }: AuthsettingsScopeItemProps) => (
-    <li className="flex">
+    <li className="flex py-md">
         <label className={scopeLabelTV({ compact })}>
             <input
                 type="checkbox"
                 checked={checked}
                 onChange={() => onToggle(permission.scope)}
-                className="accent-primary size-4 shrink-0 cursor-pointer"
+                className="accent-primary size-4  cursor-pointer"
             />
             <span className="flex min-w-0 flex-1 gap-2">
                 <span className="flex flex-wrap items-center gap-2">

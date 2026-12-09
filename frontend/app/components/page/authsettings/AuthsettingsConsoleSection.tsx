@@ -7,13 +7,13 @@ export default function AuthsettingsConsoleSection() {
     const draft = useAuthsettingsDraft();
     return (
         <section
-            className="flex flex-col gap-4"
+            className="flex"
             aria-label="설정 콘솔">
-            <div className="authsettings-simple-list">
+            <div className="flex flex-col gap-4">
                 {oauthCategories.map((category) => (
                     <section
                         key={category}
-                        className="authsettings-simple-category">
+                        className="">
                         <h2 className="text-base! font-semibold">{category}</h2>
                         <AuthsettingsScopeList
                             compact
