@@ -2,18 +2,21 @@
   "name": "React-Github",
   "devDependencies": {
     "concurrently": "^10.0.4",
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "wait-on": "^9.5.1"
   },
   "scripts": {
     "prepare": "node .husky/install.mjs",
-    "dev": "npm run redis && concurrently \"npm --prefix backend run dev\"  \"npm --prefix frontend run dev\"",
+    "dev": "npm run redis && concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "wait-on http-get://localhost:3000/ && npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
     "build:backend": "npm --prefix backend run build",
     "build": "npm run build:frontend && npm run build:backend",
     "test:frontend": "npm --prefix frontend run test",
-    "test:backend" : "npm --prefix backend run test",
+    "test:backend": "npm --prefix backend run test",
     "test": "npm run test:frontend && npm run test:backend",
-    "storybook" : "npm --prefix frontend run storybook",
+    "storybook": "npm --prefix frontend run storybook",
     "redis": "docker compose up -d",
     "redis:stop": "docker compose stop",
     "redis:down": "docker compose down",
