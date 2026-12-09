@@ -12,12 +12,29 @@ type MenuLinkProps = {
     Menutv?: MenuTVType;
 };
 
-type MenuLayoutProps = { children: React.ReactNode };
+type MenuLayoutProps = { MenuLayoutTV?: MenuLayoutTVType, children: React.ReactNode };
+
+
+const MenuLayout_TV = tv({
+    base : "",
+    variants : {
+        position : {
+            absolute : "bg-panel absolute top-full z-1 mt-2 w-full min-w-24 items-center justify-center rounded-lg border border-gray-300 text-center text-nowrap shadow-lg not-lg:right-0 lg:left-0",
+            flexRow : "flex",
+            flexCol : "flex flex-col gap-2"
+        }
+    },
+    defaultVariants : {
+        position : "absolute"
+    }
+})
+
 
 const Menu_TV = tv({
     base: "hover:bg-back flex w-full items-center justify-center",
     variants: {
         height: {
+        
             md: "h-10",
             sm: "h-8",
             lg: "h-12",
@@ -35,6 +52,7 @@ const Menu_TV = tv({
 });
 
 type MenuTVType = VariantProps<typeof Menu_TV>;
+type MenuLayoutTVType = VariantProps<typeof MenuLayout_TV>
 
 export const MenuButton = ({ value, callback, Menutv }: MenuButtonProps) => {
     console.log("callback", callback);
@@ -57,9 +75,9 @@ export const MenuLink = ({ value, href, Menutv }: MenuLinkProps) => {
     );
 };
 
-export default function MenuLayout({ children }: MenuLayoutProps) {
+export default function MenuLayout({ MenuLayoutTV, children }: MenuLayoutProps) {
     return (
-        <div className="bg-panel absolute top-full z-1 mt-2 w-full min-w-24 items-center justify-center rounded-lg border border-gray-300 text-center text-nowrap shadow-lg not-lg:right-0 lg:left-0">
+        <div className={MenuLayout_TV(MenuLayoutTV)}>
             {children}
         </div>
     );
