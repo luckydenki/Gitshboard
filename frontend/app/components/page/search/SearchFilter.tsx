@@ -5,18 +5,11 @@ import type {
     SearchChoiceOptions,
     SearchChoiceOptionsKeyType,
 } from "../home/SearchBar";
+import Radio from "~/components/common/UI/input/Radio";
 
 type FilterOpenButtonProps = {
     isFilterOpen: boolean;
     setIsFilterOpen: Dispatch<SetStateAction<boolean>>;
-};
-
-type FilterOptionRadioProps = {
-    label: string;
-    value: string;
-    name: string;
-    onClick?: () => void;
-    defaultChecked?: boolean;
 };
 
 type SearchFilterProps = {
@@ -67,27 +60,6 @@ const FilterOpenButton = ({ isFilterOpen, setIsFilterOpen }: FilterOpenButtonPro
                 />
             )}
         </button>
-    );
-};
-
-const FilterOptionRadio = ({
-    label,
-    value,
-    name,
-    onClick,
-    defaultChecked,
-}: FilterOptionRadioProps) => {
-    return (
-        <label className="border-primary group has-checked:bg-primary rounded-full border px-4 py-1 has-checked:text-white">
-            {label}
-            <input
-                type="radio"
-                name={name}
-                value={value}
-                onClick={onClick}
-                defaultChecked={defaultChecked}
-            />
-        </label>
     );
 };
 
@@ -142,7 +114,7 @@ export default function SearchFilter({
                     <legend className="mb-2 font-semibold">타입</legend>
 
                     {typeFilterOptions.map((option) => (
-                        <FilterOptionRadio
+                        <Radio
                             key={`${option.name}-${option.value}`}
                             {...option}
                         />
@@ -159,7 +131,7 @@ export default function SearchFilter({
                     <legend className="mb-2 font-semibold"> 언어 </legend>
 
                     {languageFilterOptions.map((option) => (
-                        <FilterOptionRadio
+                        <Radio
                             key={`${option.name}-${option.value}`}
                             {...option}
                         />
