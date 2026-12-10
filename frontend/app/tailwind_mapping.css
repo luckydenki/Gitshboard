@@ -1,3 +1,6 @@
+@utility panel-p-mini {
+    @apply p-2
+}
 @utility panel-p-sm {
     @apply p-4
 }
@@ -9,6 +12,7 @@
 @utility panel-p-lg {
     @apply p-12
 }
+
 
 
 @utility panel-py-sm {
