@@ -42,7 +42,7 @@ ex: `border-1` 대신 `border` 를 사용할 것.
 3. tailwind variant는 `VariantProps`를 통해 props 타입을 추출하여 컴포넌트 props에서 받도록 만드세요
 
 ## 로딩 및 예외 UI
-1. 로딩 중 UI는 스켈레톤으로 구현하세요. 이 때 `animate-pulse` 효과를 추가하세요
+1. 로딩 중 UI는 다른 지시가 없다면 `LoadingSpinner`로 통일하세요.
 2. 스켈레톤과 원본 UI의 상하 길이가 최대한 비슷하게 맞추세요
 3. 데이터가 없는 상태 UI도 데이터가 최소 한개는 존재할 때의 높이로 만드세요.
 4. 스켈레톤 UI는 각 패널 별로 존재해야 합니다.
