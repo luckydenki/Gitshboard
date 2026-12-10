@@ -1,14 +1,17 @@
+/*
+    자주 사용하는 tailwind 값을 한곳에 묶고 최대한 재사용한다.
+*/
+
+/* 패널 패딩 */
 @utility panel-p-mini {
     @apply p-2
 }
 @utility panel-p-sm {
     @apply p-4
 }
-
 @utility panel-p-md {
     @apply p-8
 }
-
 @utility panel-p-lg {
     @apply p-12
 }
@@ -16,11 +19,9 @@
 @utility panel-py-sm {
     @apply py-4
 }
-
 @utility panel-py-md {
     @apply py-8
 }
-
 @utility panel-py-lg {
     @apply py-12
 }
@@ -28,15 +29,14 @@
 @utility panel-px-sm {
     @apply px-4
 }
-
 @utility panel-px-md {
     @apply px-8
 }
-
 @utility panel-px-lg {
     @apply px-12
 }
 
+/* 호버링 */
 @utility button-light-hover {
     @apply hover:bg-primary hover:text-white cursor-pointer
 }
