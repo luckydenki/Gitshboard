@@ -7,7 +7,7 @@ export default function AuthsettingsCollectionSection() {
     const draft = useAuthsettingsDraft();
     return (
         <section
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-4 justify-between h-full"
             aria-label="목적별 컬렉션">
             <div className="authsettings-simple-cards">
                 {oauthCategories.map((category) => (
@@ -16,7 +16,6 @@ export default function AuthsettingsCollectionSection() {
                         className="authsettings-simple-card">
                         <h2 className="text-base! font-semibold">{category}</h2>
                         <AuthsettingsScopeList
-                            compact
                             scopes={oauthReadScopes.filter((item) => item.category === category)}
                             selected={draft.selected}
                             onToggle={draft.OnChangeScopeHandler}
