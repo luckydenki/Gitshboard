@@ -2,15 +2,25 @@ import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { visualizer } from "rollup-plugin-visualizer";
 
 // USE_VITE_PROXY=false npx vercel dev --listen 5173
 
 export default defineConfig(() => {
     const useViteProxy = process.env.USE_VITE_PROXY !== "false";
-    console.log(`USE_VITE_PROXY=${useViteProxy}`);
+   // console.log(`USE_VITE_PROXY=${useViteProxy}`);
 
     return {
-        plugins: [tailwindcss(), reactRouter(), tsconfigPaths()],
+        plugins: [tailwindcss(), reactRouter(), tsconfigPaths(), visualizer({
+            template : "treemap-v2",
+            gzipSize : true,
+            filename : "result/treemap/stats.html",
+            open : true
+        }), visualizer({
+            open : true,
+            filename : "result/network/stats.html",
+            template : "network",
+        })],
         resolve: {},
         server: {
             host: "0.0.0.0",
