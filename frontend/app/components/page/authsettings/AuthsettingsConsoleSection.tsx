@@ -7,16 +7,15 @@ export default function AuthsettingsConsoleSection() {
     const draft = useAuthsettingsDraft();
     return (
         <section
-            className="flex"
+            className="flex flex-col h-full justify-between"
             aria-label="설정 콘솔">
             <div className="flex flex-col gap-4">
                 {oauthCategories.map((category) => (
                     <section
                         key={category}
-                        className="">
-                        <h2 className="text-base! font-semibold">{category}</h2>
+                        className="flex gap-6">
+                        <h3 className="text-lg text-nowrap">{category}</h3>
                         <AuthsettingsScopeList
-                            compact
                             scopes={oauthReadScopes.filter((item) => item.category === category)}
                             selected={draft.selected}
                             onToggle={draft.OnChangeScopeHandler}
