@@ -2,7 +2,7 @@ import { AuthsettingsGroup } from "~/components/page/authsettings/group/Authsett
 
 export default function Permissions() {
     return (
-        <div className="h-full bg-panel panel-p-sm">
+        <div className="flex flex-col bg-panel panel-p-sm">
             <title>GitHub 권한 설정 · 설정 콘솔 - Gitshboard</title>
             <meta
                 name="description"
