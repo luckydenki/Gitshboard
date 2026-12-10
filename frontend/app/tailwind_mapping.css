@@ -13,8 +13,6 @@
     @apply p-12
 }
 
-
-
 @utility panel-py-sm {
     @apply py-4
 }
@@ -25,4 +23,20 @@
 
 @utility panel-py-lg {
     @apply py-12
+}
+
+@utility panel-px-sm {
+    @apply px-4
+}
+
+@utility panel-px-md {
+    @apply px-8
+}
+
+@utility panel-px-lg {
+    @apply px-12
+}
+
+@utility button-light-hover {
+    @apply hover:bg-primary hover:text-white cursor-pointer
 }
