@@ -1,7 +1,14 @@
-import ReactECharts from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { LegacyGridContainLabel } from "echarts/features";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent } from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsOption } from "echarts";
 import { EmptyChart, surfaceClass, type GithubCommitActivity } from "~/old/routes/contribute";
 import { formatDate } from "~/old/utils/contribute";
+
+echarts.use([LegacyGridContainLabel, BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export default function ContributionCommitTotalSection({
     data,
@@ -75,7 +82,8 @@ export default function ContributionCommitTotalSection({
                 ) : (data?.commitOccuredAt.length ?? 0) === 0 ? (
                     <EmptyChart message="No daily commit records were found for this period." />
                 ) : (
-                    <ReactECharts
+                    <EChartsReactCore
+                        echarts={echarts}
                         option={totalActivityOption}
                         style={{ height: "360px", width: "100%" }}
                     />

@@ -1,5 +1,17 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { HeatmapChart } from "echarts/charts";
+import { TooltipComponent, VisualMapComponent, CalendarComponent } from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
+
+echarts.use([
+    HeatmapChart,
+    TooltipComponent,
+    VisualMapComponent,
+    CalendarComponent,
+    CanvasRenderer,
+]);
 
 interface UserDashboardContributionCalendarArticleProps {
     weeks: Array<{
@@ -85,7 +97,8 @@ export default function UserDashboardContributionCalendarArticle({
     return (
         <article className="flex h-fit w-full flex-col gap-2">
             <div className="w-full overflow-x-auto">
-                <EChartsReact
+                <EChartsReactCore
+                    echarts={echarts}
                     option={option}
                     className="w-full min-w-5xl"
                 />

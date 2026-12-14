@@ -1,7 +1,21 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { LegacyGridContainLabel } from "echarts/features";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent, LegendComponent } from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
 import type { IssueFlow } from "~/types/response/repo-pr-issue";
 import { formatCommitWeek } from "~/utils/page/repo-commit-status";
+
+echarts.use([
+    LegacyGridContainLabel,
+    BarChart,
+    GridComponent,
+    TooltipComponent,
+    LegendComponent,
+    CanvasRenderer,
+]);
 
 type RepoIssueFlowChartProps = { weeks: IssueFlow["weeks"]; timezone: string };
 export default function RepoIssueFlowChart({ weeks, timezone }: RepoIssueFlowChartProps) {
@@ -47,7 +61,8 @@ export default function RepoIssueFlowChart({ weeks, timezone }: RepoIssueFlowCha
     };
 
     return (
-        <EChartsReact
+        <EChartsReactCore
+            echarts={echarts}
             option={issueFlowOption}
             style={{ height: 260, width: "100%" }}
         />

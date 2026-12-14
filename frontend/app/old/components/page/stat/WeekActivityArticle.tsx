@@ -4,8 +4,15 @@ import SectionHeading from "./SectionHeading";
 import { useEffect, useState } from "react";
 import React from "react";
 import type { EChartsOption } from "echarts";
-import ReactECharts from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { LegacyGridContainLabel } from "echarts/features";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent } from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
 import { useCommitTimeQuery } from "~/hooks/pages/stat-hooks";
+
+echarts.use([LegacyGridContainLabel, BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export default React.memo(WeekActivityArticle);
 
@@ -112,7 +119,8 @@ function WeekActivityArticle() {
                 detail="Default branch commit frequency"
             />
             <div className="flex h-full items-center">
-                <ReactECharts
+                <EChartsReactCore
+                    echarts={echarts}
                     option={chartOption}
                     style={{ height: "256px", width: "100%" }}
                 />

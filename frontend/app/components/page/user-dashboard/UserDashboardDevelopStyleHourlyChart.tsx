@@ -1,6 +1,12 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { LineChart } from "echarts/charts";
+import { GridComponent, TooltipComponent, AriaComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import { hourlyActivityMock } from "~/mock/home-dashboard/dashboard-develop-style";
+
+echarts.use([LineChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer]);
 
 type UserDashboardDevelopStyleHourlyChartProps = {
     points?: { hour: number; count: number }[];
@@ -47,7 +53,8 @@ export default function UserDashboardDevelopStyleHourlyChart({
         ],
     };
     return (
-        <EChartsReact
+        <EChartsReactCore
+            echarts={echarts}
             option={option}
             opts={{ renderer: "svg" }}
             style={{ height: 280, width: "100%" }}

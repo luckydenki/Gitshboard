@@ -1,6 +1,12 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent, AriaComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import { weeklyActivityMock } from "~/mock/home-dashboard/dashboard-develop-style";
+
+echarts.use([BarChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer]);
 
 type UserDashboardDevelopStyleWeeklyChartProps = {
     points?: { day: string; count: number }[];
@@ -45,7 +51,8 @@ export default function UserDashboardDevelopStyleWeeklyChart({
         ],
     };
     return (
-        <EChartsReact
+        <EChartsReactCore
+            echarts={echarts}
             option={option}
             opts={{ renderer: "svg" }}
             style={{ height: 280, width: "100%" }}

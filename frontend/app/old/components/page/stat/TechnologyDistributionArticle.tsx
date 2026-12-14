@@ -3,9 +3,15 @@ import SectionHeading from "./SectionHeading";
 import EmptyState from "./EmptyState";
 import React from "react";
 import type { EChartsOption } from "echarts";
-import ReactECharts from "echarts-for-react";
-
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { PieChart } from "echarts/charts";
+import { TooltipComponent, LegendComponent } from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
+import { LabelLayout } from "echarts/features";
 import { useLanguagesQuery } from "~/hooks/pages/stat-hooks";
+
+echarts.use([PieChart, TooltipComponent, LegendComponent, CanvasRenderer, LabelLayout]);
 
 export default React.memo(TechnologyDistributionArticle);
 
@@ -123,7 +129,8 @@ function TechnologyDistributionArticle() {
             />
             <div className="mt-8">
                 {languages!.length > 0 && (
-                    <ReactECharts
+                    <EChartsReactCore
+                        echarts={echarts}
                         option={chartOption}
                         style={{ height: "340px", width: "100%" }}
                     />

@@ -1,6 +1,12 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { BarChart } from "echarts/charts";
+import { AriaComponent, GridComponent, TooltipComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import { languageUsageMock } from "~/mock/home-dashboard/dashboard-develop-style";
+
+echarts.use([BarChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer]);
 
 type UserDashboardDevelopStyleLanguageChartProps = {
     languages?: { language: string; percentage: number; color: string }[];
@@ -53,7 +59,8 @@ export default function UserDashboardDevelopStyleLanguageChart({
     };
     return (
         <div className="min-w-0">
-            <EChartsReact
+            <EChartsReactCore
+                echarts={echarts}
                 option={option}
                 opts={{ renderer: "svg" }}
                 style={{ height: 208, width: "100%" }}

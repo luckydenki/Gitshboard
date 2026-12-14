@@ -1,7 +1,13 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { LineChart } from "echarts/charts";
+import { GridComponent, TooltipComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import type { CommitStatusWeek } from "~/types/response/repo-commit-status";
 import { formatCommitNumber, formatCommitWeek } from "~/utils/page/repo-commit-status";
+
+echarts.use([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
 
 type RepoCommitStatusWeeklyChartProps = { points: CommitStatusWeek[]; timezone: string };
 
@@ -42,7 +48,8 @@ export default function RepoCommitStatusWeeklyChart({
         ],
     };
     return (
-        <EChartsReact
+        <EChartsReactCore
+            echarts={echarts}
             option={option}
             opts={{ renderer: "svg" }}
             className="h-64 w-full min-w-0"

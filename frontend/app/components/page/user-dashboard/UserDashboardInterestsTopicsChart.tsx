@@ -1,6 +1,12 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent, AriaComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import { interestTopicsMock } from "~/mock/home-dashboard/dashboard-interests";
+
+echarts.use([BarChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer]);
 export default function UserDashboardInterestsTopicsChart() {
     const option: EChartsOption = {
         animation: false,
@@ -37,7 +43,8 @@ export default function UserDashboardInterestsTopicsChart() {
         ],
     };
     return (
-        <EChartsReact
+        <EChartsReactCore
+            echarts={echarts}
             option={option}
             opts={{ renderer: "svg" }}
             style={{ height: 200, width: "100%" }}

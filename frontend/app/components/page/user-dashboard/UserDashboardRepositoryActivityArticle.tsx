@@ -1,6 +1,12 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent, AriaComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import type { UserCommitActivity } from "~/hooks/useUserDashboard";
+
+echarts.use([BarChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer]);
 
 type UserDashboardRepositoryActivityArticleProps = {
     data?: UserCommitActivity;
@@ -57,7 +63,8 @@ export default function UserDashboardRepositoryActivityArticle({
             {data &&
                 (repositories.length ? (
                     <figure className="min-w-0">
-                        <EChartsReact
+                        <EChartsReactCore
+                            echarts={echarts}
                             option={option}
                             opts={{ renderer: "svg" }}
                             style={{ height: 210, width: "100%" }}

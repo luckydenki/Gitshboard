@@ -1,6 +1,27 @@
-import ReactECharts, { type EChartsOption } from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { LegacyGridContainLabel } from "echarts/features";
+import { LineChart } from "echarts/charts";
+import {
+    GridComponent,
+    TooltipComponent,
+    LegendComponent,
+    DataZoomComponent,
+} from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
+import type { EChartsOption } from "echarts";
 import { EmptyChart, surfaceClass, type GithubCommitActivity } from "~/old/routes/contribute";
 import { alignRepositoryActivity, formatDate } from "~/old/utils/contribute";
+
+echarts.use([
+    LegacyGridContainLabel,
+    LineChart,
+    GridComponent,
+    TooltipComponent,
+    LegendComponent,
+    DataZoomComponent,
+    CanvasRenderer,
+]);
 
 const chartPalette = [
     "#4183c4",
@@ -98,7 +119,8 @@ export default function ContributionCommitActivityByRepo({
                 ) : repo_length === 0 ? (
                     <EmptyChart message="No repository commit activity was recorded for this period." />
                 ) : (
-                    <ReactECharts
+                    <EChartsReactCore
+                        echarts={echarts}
                         option={repositoryOption}
                         style={{ height: "380px", width: "100%" }}
                     />

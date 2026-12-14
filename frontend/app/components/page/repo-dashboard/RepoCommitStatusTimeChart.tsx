@@ -1,6 +1,12 @@
 import type { EChartsOption } from "echarts";
-import EChartsReact from "echarts-for-react";
+import EChartsReactCore from "echarts-for-react/lib/core";
+import * as echarts from "echarts/core";
+import { BarChart } from "echarts/charts";
+import { GridComponent, TooltipComponent } from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
 import { formatCommitNumber } from "~/utils/page/repo-commit-status";
+
+echarts.use([BarChart, GridComponent, TooltipComponent, SVGRenderer]);
 
 type RepoCommitStatusTimeChartProps = { buckets: { startHour: number; count: number }[] };
 
@@ -28,7 +34,8 @@ export default function RepoCommitStatusTimeChart({ buckets }: RepoCommitStatusT
         ],
     };
     return (
-        <EChartsReact
+        <EChartsReactCore
+            echarts={echarts}
             option={option}
             opts={{ renderer: "svg" }}
             className="h-52 w-full min-w-0"
