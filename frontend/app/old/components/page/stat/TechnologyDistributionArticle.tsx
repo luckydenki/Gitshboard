@@ -9,7 +9,7 @@ import { PieChart } from "echarts/charts";
 import { TooltipComponent, LegendComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import { LabelLayout } from "echarts/features";
-import { useLanguagesQuery } from "~/hooks/pages/stat-hooks";
+import { useLanguagesQuery } from "~/old/hooks/pages/stat-hooks";
 
 echarts.use([PieChart, TooltipComponent, LegendComponent, CanvasRenderer, LabelLayout]);
 
