@@ -34,5 +34,11 @@ export default defineConfig(() => {
                   }
                 : undefined,
         },
+        preview: {
+            host : "0.0.0.0",
+            port : 3001,
+            strictPort : true,
+            //proxy를 생략하면, server.proxy를 상속한다.
+        }
     };
 });
