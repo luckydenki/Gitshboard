@@ -8,6 +8,9 @@
 .vercel
 .env*
 
+# build result
+/result
+
 *storybook.log
 storybook-static
 
