@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import "./font.css";
+@import "tailwindcss";
 @import "./routes/home.css";
 @import "./tailwind_mapping.css";
 
