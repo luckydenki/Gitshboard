@@ -12,10 +12,12 @@ export default ESLintUtils.RuleCreator.withoutDocs({
     },
     defaultOptions: [],
     /**
-     * create: 페이지 폴더명, 그룹 파일명, named export의 const 선언을 대조한다.
+     * create: 페이지 또는 화면별 그룹 파일명과 named export의 const 선언을 대조한다.
      * @param context 현재 파일 경로와 보고 API.
      * @returns Program 검사 리스너.
      * @example page/user-dashboard/group/UserDashboard.tsx의 UserDashboardGroup // 통과
+     * @example page/user-dashboard/group/UserDashboardActivity.tsx의 UserDashboardActivityGroup // 통과
+     * @example page/user-dashboard/group/OtherActivity.tsx의 OtherActivityGroup // 오류
      * @see frontend/eslint/test/component-guide.test.ts
      */
     create(context) {
@@ -23,10 +25,16 @@ export default ESLintUtils.RuleCreator.withoutDocs({
             Program(node) {
                 const filename = context.filename.replaceAll("\\", "/");
                 const match = filename.match(/\/components\/page\/([^/]+)\/group\/([^/]+)\.tsx$/);
-                const name = (match?.[1] ?? path.basename(filename, ".tsx"))
+                const pageName = (match?.[1] ?? path.basename(filename, ".tsx"))
                     .split("-")
                     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
                     .join("");
+                const fileName = match?.[2] ?? pageName;
+                const suffix = fileName.slice(pageName.length);
+                const validName =
+                    fileName === pageName ||
+                    (fileName.startsWith(pageName) && /^[A-Z][A-Za-z0-9]*$/.test(suffix));
+                const name = validName ? fileName : pageName;
                 const variables = new Set<string>();
                 const exports = new Map<string, string>();
                 let hasDefault = false;
@@ -64,7 +72,7 @@ export default ESLintUtils.RuleCreator.withoutDocs({
                         }
                 }
                 const local = exports.get(name + "Group");
-                if (!match || match[2] !== name || hasDefault || !local || !variables.has(local)) {
+                if (!match || !validName || hasDefault || !local || !variables.has(local)) {
                     context.report({ node, messageId: "required", data: { name } });
                 }
             },

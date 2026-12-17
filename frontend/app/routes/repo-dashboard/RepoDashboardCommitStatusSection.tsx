@@ -1,4 +1,4 @@
-import { RepoDashboardGroup } from "~/components/page/repo-dashboard/group/RepoDashboard";
+import { RepoDashboardCommitStatusGroup } from "~/components/page/repo-dashboard/group/RepoDashboardCommitStatus";
 import { useParams } from "react-router";
 import {
     useRepoDashboardCommitStatusOverview,
@@ -29,26 +29,26 @@ export default function RepoDashboardCommitStatusSection() {
             aria-label="커밋 현황"
             className="flex min-w-0 flex-col gap-6">
             {overviewQuery.isLoading ? (
-                <RepoDashboardGroup.CommitStatus.QueryState state="loading" />
+                <RepoDashboardCommitStatusGroup.QueryState state="loading" />
             ) : overviewQuery.isError || !overview ? (
-                <RepoDashboardGroup.CommitStatus.QueryState
+                <RepoDashboardCommitStatusGroup.QueryState
                     state="error"
                     onRetry={() => overviewQuery.refetch()}
                 />
             ) : partial ? (
-                <RepoDashboardGroup.CommitStatus.QueryState
+                <RepoDashboardCommitStatusGroup.QueryState
                     state="partial"
                     onRetry={() => overviewQuery.refetch()}
                 />
             ) : total === 0 ? (
-                <RepoDashboardGroup.CommitStatus.QueryState state="empty" />
+                <RepoDashboardCommitStatusGroup.QueryState state="empty" />
             ) : (
                 <>
-                    <RepoDashboardGroup.CommitStatus.SummarySection overview={overview} />
-                    <RepoDashboardGroup.CommitStatus.ChartsSection overview={overview} />
+                    <RepoDashboardCommitStatusGroup.SummarySection overview={overview} />
+                    <RepoDashboardCommitStatusGroup.ChartsSection overview={overview} />
                 </>
             )}
-            <RepoDashboardGroup.CommitStatus.RecordsList
+            <RepoDashboardCommitStatusGroup.RecordsList
                 records={recordsQuery.data}
                 loading={recordsQuery.isLoading}
                 error={recordsQuery.isError}

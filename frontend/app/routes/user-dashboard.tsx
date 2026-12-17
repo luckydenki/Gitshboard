@@ -1,4 +1,4 @@
-import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
+import { UserDashboardProfileGroup } from "~/components/page/user-dashboard/group/UserDashboardProfile";
 import AccountDashboardNavigationSection from "~/components/common/AccountDashboard/AccountDashboardNavigationSection";
 
 import "~/routes/user-dashboard.css";
@@ -68,9 +68,9 @@ export default function UserDashboard() {
             {/* 지금 아래 -mt-48과 같이 음수 마진 기법을 쓰면 absolute 없이도 무언가와 겹쳐지는 것을 구현할 수 있습니다. */}
 
             <DashboardLayout>
-                {isLoading && <UserDashboardGroup.ProfileSkeleton />}
+                {isLoading && <UserDashboardProfileGroup.Skeleton />}
                 {isError && <p role="alert">프로필을 불러오지 못했습니다.</p>}
-                {profile?.user && <UserDashboardGroup.ProfileSection profile={profile.user} />}
+                {profile?.user && <UserDashboardProfileGroup.Section profile={profile.user} />}
                 <AccountDashboardNavigationSection menus={menus} />
 
                 <Outlet

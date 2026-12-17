@@ -1,5 +1,5 @@
+import { UserDashboardProfileGroup } from "~/components/page/user-dashboard/group/UserDashboardProfile";
 import { OrgDashboardGroup } from "~/components/page/org-dashboard/group/OrgDashboard";
-import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
 import { useState } from "react";
 import { Outlet, useParams } from "react-router";
 import CommonBackground from "~/components/common/CommonBackground";
@@ -53,7 +53,7 @@ export default function OrgDashboard() {
 
             <CommonBackground />
             <DashboardLayout>
-                {isLoading && <UserDashboardGroup.ProfileSkeleton />}
+                {isLoading && <UserDashboardProfileGroup.Skeleton />}
                 {isError && <p role="alert">조직 프로필을 불러오지 못했습니다.</p>}
                 {profile && (
                     <OrgDashboardGroup.ProfileSection

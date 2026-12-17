@@ -1,4 +1,4 @@
-import { RepoDashboardGroup } from "~/components/page/repo-dashboard/group/RepoDashboard";
+import { RepoDashboardProfileGroup } from "~/components/page/repo-dashboard/group/RepoDashboardProfile";
 import { NavLink, Outlet, useParams } from "react-router";
 
 import CommonBackground from "~/components/common/CommonBackground";
@@ -24,7 +24,7 @@ export default function RepoDashboard() {
             />
             <CommonBackground />
             <DashboardLayout>
-                <RepoDashboardGroup.ProfileSection />
+                <RepoDashboardProfileGroup.Section />
 
                 <section className="bg-panel min-w-0 overflow-x-auto px-4 py-2">
                     <nav aria-label="저장소 통계 메뉴">

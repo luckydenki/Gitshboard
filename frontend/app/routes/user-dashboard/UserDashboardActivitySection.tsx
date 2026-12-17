@@ -1,4 +1,4 @@
-import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
+import { UserDashboardActivityGroup } from "~/components/page/user-dashboard/group/UserDashboardActivity";
 import { useOutletContext, useParams } from "react-router";
 
 import { useUserCommitActivity, useUserRecentActivity } from "~/hooks/useUserDashboard";
@@ -67,7 +67,7 @@ export default function UserDashboardActivitySection() {
 
     return (
         <section className="flex min-w-sm items-start gap-6 not-lg:flex-col">
-            <UserDashboardGroup.ActivityArticle
+            <UserDashboardActivityGroup.ActivityArticle
                 streakDays={streakDays}
                 isProfileLoading={isProfileLoading}
                 isProfileError={isProfileError}
