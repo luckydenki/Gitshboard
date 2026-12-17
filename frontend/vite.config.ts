@@ -21,7 +21,7 @@ export default defineConfig(() => {
             filename : "result/network/stats.html",
             template : "network",
         })],
-        resolve: {},
+        resolve:{},
         server: {
             host: "0.0.0.0",
             port: Number(process.env.PORT) || 5173,

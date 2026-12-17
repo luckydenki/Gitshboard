@@ -31,7 +31,13 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "resolveJsonModule": true,
-    "isolatedModules": true, // Vite 호환 설정 
+    "isolatedModules": true, 
+    // Vite 호환 설정 
+    // 이게 뭐냐면, 기존 tsc는 트랜스 파일링을 모든 의존성을 확인하면서 정확히 트랜스파일링을 하는데
+    // Vite같은 외부 빌드 툴은 개별 파일만 보고 트랜스 파일링을 시도하려고 한다.
+    // 그 과정에서 오해석할 여지가 있는 부분이 발생할 수 있기 때문에 이를 미리 경고해주는 옵션이라고 볼 수 있다.
+    //ex : enum의 경우 tsc는 인라이닝을 시도할 수 있지만 vite는 import 된 enum을 확인하지 않아서 무슨 값인지
+    //알 수 없으므로 그대로 두는 경우가 있음
     "skipLibCheck": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true // 파일 이름 대소문자 일관성 강제

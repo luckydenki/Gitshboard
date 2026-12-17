@@ -1,4 +1,4 @@
-import { UserDashboardGroup } from "~/components/page/user-dashboard/group/UserDashboard";
+import { UserDashboardDevelopStyleGroup } from "~/components/page/user-dashboard/group/UserDashboardDevelopStyle";
 
 import PanelLayout from "~/components/common/DashboardPanelLayout";
 import UpcomingBackdrop from "~/components/common/UpcomingBackdrop";
@@ -11,7 +11,7 @@ export default function UserDashboardDevelopStyleSection() {
     const data = query.data;
     if (!data)
         return (
-            <UserDashboardGroup.DevelopStyle.QueryState
+            <UserDashboardDevelopStyleGroup.QueryState
                 state={query.isPending || query.isFetching ? "loading" : "error"}
                 onRetry={() => {
                     void query.refetch();
@@ -32,7 +32,7 @@ export default function UserDashboardDevelopStyleSection() {
                     semititle="공개 소유 저장소의 코드 구성 비율 top 5"
                     footer={`조회 시점 기준 · 저장소 ${data.coverage.repositories}개${data.coverage.repositoriesLimited ? " · 일부 수집" : ""}`}>
                     {data.languages.length ? (
-                        <UserDashboardGroup.DevelopStyle.LanguageChart
+                        <UserDashboardDevelopStyleGroup.LanguageChart
                             languages={data.languages}
                             otherPercentage={data.otherPercentage}
                         />
@@ -67,7 +67,7 @@ export default function UserDashboardDevelopStyleSection() {
                     semititle="0시부터 23시까지 공개 기여 이벤트 분포"
                     footer={activityFooter}>
                     {data.hourly.some((point) => point.count > 0) ? (
-                        <UserDashboardGroup.DevelopStyle.HourlyChart points={data.hourly} />
+                        <UserDashboardDevelopStyleGroup.HourlyChart points={data.hourly} />
                     ) : (
                         <p className="flex h-72 items-center justify-center text-sm text-gray-500">
                             집계할 공개 활동이 없습니다.
@@ -79,7 +79,7 @@ export default function UserDashboardDevelopStyleSection() {
                     semititle="요일별 공개 기여 이벤트 분포"
                     footer={activityFooter}>
                     {data.weekly.some((point) => point.count > 0) ? (
-                        <UserDashboardGroup.DevelopStyle.WeeklyChart points={data.weekly} />
+                        <UserDashboardDevelopStyleGroup.WeeklyChart points={data.weekly} />
                     ) : (
                         <p className="flex h-72 items-center justify-center text-sm text-gray-500">
                             집계할 공개 활동이 없습니다.

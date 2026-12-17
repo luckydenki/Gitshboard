@@ -244,6 +244,22 @@ describe("페이지 그룹 규칙", () => {
         expect(messages).toHaveLength(1);
         expect(messages[0].ruleId).toBe("project/group-export");
     });
+
+    it.each([
+        ["SampleReadme", "SampleReadmeGroup", 0],
+        ["SampleProjectStatus", "SampleProjectStatusGroup", 0],
+        ["SampleReadme", "SampleGroup", 1],
+        ["WrongReadme", "WrongReadmeGroup", 1],
+        ["Sampled", "SampledGroup", 1],
+    ] as const)("화면별 그룹 %s의 export를 검사한다", async (filename, exported, count) => {
+        const messages = await lint(
+            "group-export",
+            `export const ${exported} = {};`,
+            `app/components/page/sample/group/${filename}.tsx`,
+        );
+        expect(messages.filter((message) => message.fatal)).toEqual([]);
+        expect(messages).toHaveLength(count);
+    });
 });
 
 describe("실제 ESLint 설정 범위", () => {
