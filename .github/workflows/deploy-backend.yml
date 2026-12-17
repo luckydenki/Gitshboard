@@ -34,21 +34,21 @@ jobs:
                 - name: GITHUB_CLIENT_ID
                   value: Ov23liYCezWSz7RLjagG
                 - name: GITHUB_CLIENT_SECRET
-                  value: 2748d353270f6481d4f3984b58540cd61f8869bc
+                  value: ${{secrets.OAUTH_CLIENT_SECRET}} 
                 - name : PUBLIC_API_TOKEN
                   value: ${{ secrets.PUBLIC_API_TOKEN }}
                 - name: DATABASE_URL
-                  value: postgresql://postgres.hzivgipftbsvvppkxqxi:0901zxcasd.!@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+                  value: ${{secrets.DATABASE_URL}}
                 - name: DIRECT_URL
-                  value: postgresql://postgres.hzivgipftbsvvppkxqxi:0901zxcasd.!@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
+                  value: ${{secrets.DIRECT_URL}}
                 - name: TEST_CHECK
                   value: SERVER_CHECKED
                 - name : REDIS_URL
-                  value : redis://:415415asdzxc!@gitshboard-redis:6379
+                  value : ${{secrets.REDIS_URL}}
                 - name: JWT_SECRET
-                  value: 0901zxcasd.
+                  value: ${{secrets.JWT_SECRET}}
                 - name : ENCRYPTION_KEY
-                  value : xLTOZmL/7W9IY0NWSw4RuS9m6w2kbOV4Sb6zysc+cHo=
+                  value : ${{secrets.ENCRYPTION_KEY}}
               args: []
             context:
               git:

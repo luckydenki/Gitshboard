@@ -31,7 +31,7 @@ jobs:
             app: redis@7
             options:
               auth: true
-              password: 415415asdzxc!
+              password: ${{secrets.Redis_Password}}
               disable_flushdb: false
               disable_flushall: false
               disable_config: false
