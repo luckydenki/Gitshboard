@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SubmitEventHandler } from "react";
 import type { OAuthReadScope } from "~/data/authsettings";
 
 /** 디자인 비교용 로컬 상태이며 실제 토큰의 권한을 나타내지 않습니다. */
@@ -18,7 +18,9 @@ export default function useAuthsettingsDraft() {
         setSelected(["read:user"]);
         setReviewed(false);
     };
-    const OnClickReviewHandler = () => setReviewed(true);
-
+    const OnClickReviewHandler: SubmitEventHandler<Element> = (e) => {
+        e.preventDefault();
+        setReviewed(true);
+    };
     return { selected, reviewed, OnChangeScopeHandler, OnClickResetHandler, OnClickReviewHandler };
 }

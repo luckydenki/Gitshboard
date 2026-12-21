@@ -2,13 +2,31 @@ import { oauthCategories, oauthReadScopes } from "~/data/authsettings";
 import useAuthsettingsDraft from "~/hooks/useAuthsettingsDraft";
 import AuthsettingsScopeList from "./AuthsettingsScopeList";
 import AuthsettingsActionsFooter from "./AuthsettingsActionsFooter";
+import { useMutation } from "@tanstack/react-query";
+
+const permissionMutation = async (e: FormData) => {};
 
 export default function AuthsettingsConsoleSection() {
     const draft = useAuthsettingsDraft();
+    const { mutate } = useMutation({
+        mutationFn: permissionMutation,
+        onSuccess: () => {
+            console.log("mutation success");
+        },
+        onError: (e) => {
+            console.error("mutation failed");
+        },
+    });
+
     return (
-        <section
-            className="flex flex-col h-full justify-between"
-            aria-label="설정 콘솔">
+        <form
+            className="flex h-full flex-col justify-between"
+            aria-label="설정 콘솔"
+            onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                mutate(formData);
+            }}>
             <div className="flex flex-col gap-4">
                 {oauthCategories.map((category) => (
                     <section
@@ -24,6 +42,6 @@ export default function AuthsettingsConsoleSection() {
                 ))}
             </div>
             <AuthsettingsActionsFooter draft={draft} />
-        </section>
+        </form>
     );
 }

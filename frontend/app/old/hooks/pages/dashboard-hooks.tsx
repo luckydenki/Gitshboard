@@ -1,9 +1,11 @@
+import useManagedKeyQuery from "~/hooks/useManagedKeyQuery";
 import type { GithubRepositoryResponse } from "~/types/github-info";
-import useManagedKeyQuery from "../useManagedKeyQuery";
 import { QueryKeys } from "~/types/queryKey/query-key-enum";
+
 import CommonError from "~/utils/common/common-error";
 
 export function useDashboardData() {
+    console.log("DASHBOARD", QueryKeys.USERS_REPOS);
     const { data, isLoading, isError } = useManagedKeyQuery<GithubRepositoryResponse>(
         [QueryKeys.USERS_REPOS],
         {
