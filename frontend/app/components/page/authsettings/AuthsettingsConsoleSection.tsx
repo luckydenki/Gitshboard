@@ -2,21 +2,13 @@ import { oauthCategories, oauthReadScopes } from "~/data/authsettings";
 import useAuthsettingsDraft from "~/hooks/useAuthsettingsDraft";
 import AuthsettingsScopeList from "./AuthsettingsScopeList";
 import AuthsettingsActionsFooter from "./AuthsettingsActionsFooter";
-import { useMutation } from "@tanstack/react-query";
+import usePermissionMutation from "~/hooks/mutate/usePermissionMutation";
 
 const permissionMutation = async (e: FormData) => {};
 
 export default function AuthsettingsConsoleSection() {
     const draft = useAuthsettingsDraft();
-    const { mutate } = useMutation({
-        mutationFn: permissionMutation,
-        onSuccess: () => {
-            console.log("mutation success");
-        },
-        onError: (e) => {
-            console.error("mutation failed");
-        },
-    });
+    const { mutate, isPending, isError, error } = usePermissionMutation();
 
     return (
         <form
