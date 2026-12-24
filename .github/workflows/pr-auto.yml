@@ -24,31 +24,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Create Pull Request
+      - name: Create or update Pull Request
         id: create-pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           HEAD_BRANCH: ${{ github.ref_name }}
         run: |
-          PR_COUNT=$(gh pr list \
+          PR_BODY_FILE=".github/PR/pr-${HEAD_BRANCH}.md"
+          if [ ! -s "$PR_BODY_FILE" ]; then
+            echo "::error::PR document is missing or empty: $PR_BODY_FILE"
+            exit 1
+          fi
+
+          PR_NUMBER=$(gh pr list \
             --repo "$GH_REPO" \
             --head "$HEAD_BRANCH" \
             --base master \
             --state open \
             --json number \
-            --jq 'length')
+            --jq '.[0].number // empty')
 
-          if [ "$PR_COUNT" -eq 0 ]; then
+          if [ -z "$PR_NUMBER" ]; then
             PR_URL=$(gh pr create \
               --repo "$GH_REPO" \
               --base master \
               --head "$HEAD_BRANCH" \
               --title "[$HEAD_BRANCH] 자동 PR 생성" \
-              --body-file ".github/workflows/pr-body.md")
+              --body-file "$PR_BODY_FILE")
             echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
           else
-            echo "PR already exists."
+            gh pr edit "$PR_NUMBER" \
+              --repo "$GH_REPO" \
+              --body-file "$PR_BODY_FILE"
           fi
 
       - name: Notify Orca of newly created PR

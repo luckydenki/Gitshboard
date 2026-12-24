@@ -55,10 +55,17 @@ read answer </dev/tty
 case "$answer" in
   y|Y)
     echo "pr 문서 생성을 실행합니다."
+    HEAD_BRANCH=$(git branch --show-current) || exit 1
+    PR_BODY_FILE=".github/PR/pr-${HEAD_BRANCH}.md"
+    mkdir -p .github/PR || exit 1
     codex exec "해당 브랜치에서 수행한 내용을 확인하여 pr 문서를 작성하세요.
-      pr 문서는 .github/workflows/pr-body.md에 작성하세요. 
+      pr 문서는 ${PR_BODY_FILE}에 작성하세요.
       pr 문서의 양식은 /docs/PRdocs-guide.md를 참고하세요.
-      이미 .github/workflows/pr-body.md 파일이 존재한다면, 그 파일에 이어서 작성해주세요."
+      이미 ${PR_BODY_FILE} 파일이 존재한다면, 현재 브랜치의 전체 작업 내용을 반영하여 갱신해주세요." || exit 1
+    if [ ! -s "$PR_BODY_FILE" ]; then
+      echo "PR 문서가 없거나 비어 있습니다: $PR_BODY_FILE"
+      exit 1
+    fi
     git add .
     git commit -m "pr 문서 작성" --no-verify
     echo "pr 문서 생성을 완료했습니다. push를 진행합니다."
