@@ -9,6 +9,7 @@
         "start": "node dist/app.js",
         "build": "tsc",
         "codegen": "graphql-codegen --config codegen.ts",
+        "docs:openapi": "ts-node --project tsconfig.docs.json src/docs/openapi.ts",
         "dev": "nodemon --watch src --ext ts,tsx,json --exec ts-node src/app.ts",
         "dev-kill": "npx kill-port 3000",
         "format": "prettier --write src",
@@ -58,6 +59,7 @@
         "typescript": "^6.0.2",
         "typescript-eslint": "^8.74.0",
         "vitest": "^4.1.10",
+        "zod-openapi": "^6.0.3",
         "zod-prisma-types": "^3.3.11"
     },
     "overrides": {

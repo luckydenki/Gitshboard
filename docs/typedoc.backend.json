@@ -1,0 +1,10 @@
+{
+  "entryPoints": ["../backend/src/utils/parseDate.ts"],
+  "tsconfig": "tsconfig.backend.json",
+  "plugin": ["typedoc-plugin-markdown", "typedoc-vitepress-theme"],
+  "out": "site/reference/backend",
+  "docsRoot": "site",
+  "name": "백엔드 날짜 유틸리티",
+  "readme": "none",
+  "excludeNotDocumented": true
+}
