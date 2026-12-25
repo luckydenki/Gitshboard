@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import {  tv, type VariantProps } from "tailwind-variants";
+import { tv, type VariantProps } from "tailwind-variants";
 import { RouteURL } from "~/routes";
 
 interface MenuListProps {
@@ -37,7 +37,6 @@ const tv_MenuListItem = tv({
     },
 });
 
-
 const MenuListItem = ({ name, href, menuItemType }: MenuListItemProps) => {
     const { a, li } = tv_MenuListItem(menuItemType);
     const OnClickHandler = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -58,9 +57,7 @@ const MenuListItem = ({ name, href, menuItemType }: MenuListItemProps) => {
     );
 };
 
-
-
-export default function MenuList ({ menuData, menuItemType }: MenuListProps) {
+export default function MenuList({ menuData, menuItemType }: MenuListProps) {
     const { ul } = tv_MenuListItem(menuItemType);
     return (
         <ul className={ul()}>
@@ -76,6 +73,4 @@ export default function MenuList ({ menuData, menuItemType }: MenuListProps) {
             })}
         </ul>
     );
-};
-
-
+}

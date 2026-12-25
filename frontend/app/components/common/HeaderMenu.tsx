@@ -5,7 +5,6 @@ import SideTitleLogo from "~/components/common/SideTitleLogo";
 import { RouteURL } from "~/routes";
 import MenuList from "./UI/layout/MenuList";
 
-
 export interface HeaderMenuProps {
     logoRedirect?: string;
 }

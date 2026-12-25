@@ -7,7 +7,7 @@ export default function AuthsettingsCollectionSection() {
     const draft = useAuthsettingsDraft();
     return (
         <section
-            className="flex flex-col gap-4 justify-between h-full"
+            className="flex h-full flex-col justify-between gap-4"
             aria-label="목적별 컬렉션">
             <div className="authsettings-simple-cards">
                 {oauthCategories.map((category) => (

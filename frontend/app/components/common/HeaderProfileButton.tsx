@@ -7,51 +7,42 @@ import { useQueryClient } from "@tanstack/react-query";
 import { QueryKeys } from "~/types/queryKey/query-key-enum";
 import useLogout from "~/hooks/api/useLogout";
 
-
-
 type ProfileButtonProps = {
-    data : {
-        login : string,
-        avatarUrl  : string
-    },
-    open : boolean,
-    imageFailed : boolean,
-    onClick : ()=>void,
-    onImageError : ()=>void,
+    data: {
+        login: string;
+        avatarUrl: string;
+    };
+    open: boolean;
+    imageFailed: boolean;
+    onClick: () => void;
+    onImageError: () => void;
+};
 
-}
-
-const ProfileButton = ({data, open, imageFailed, onClick, onImageError } : ProfileButtonProps)=>{
- 
-    return(
+const ProfileButton = ({ data, open, imageFailed, onClick, onImageError }: ProfileButtonProps) => {
+    return (
         <button
-                type="button"
-                aria-expanded={open}
-                aria-label={`${data.login} 프로필 메뉴`}
-                className="hover:ring-primary flex items-center justify-between gap-2 rounded-full px-4 py-2 ring-1 not-lg:p-1 hover:cursor-pointer hover:ring-2 lg:w-32"
-                onClick={onClick}>
-                {data.avatarUrl && !imageFailed ? (
-                    <img
-                        src={data.avatarUrl}
-                        alt=""
-                        className="size-6 rounded-full"
-                        onError={onImageError}
-                    />
-                ) : (
-                    <FiUser
-                        aria-hidden="true"
-                        className="size-6"
-                    />
-                )}
-                <span className="line-clamp-1 not-lg:hidden">{data.login}</span>
-    
+            type="button"
+            aria-expanded={open}
+            aria-label={`${data.login} 프로필 메뉴`}
+            className="hover:ring-primary flex items-center justify-between gap-2 rounded-full px-4 py-2 ring-1 not-lg:p-1 hover:cursor-pointer hover:ring-2 lg:w-32"
+            onClick={onClick}>
+            {data.avatarUrl && !imageFailed ? (
+                <img
+                    src={data.avatarUrl}
+                    alt=""
+                    className="size-6 rounded-full"
+                    onError={onImageError}
+                />
+            ) : (
+                <FiUser
+                    aria-hidden="true"
+                    className="size-6"
+                />
+            )}
+            <span className="line-clamp-1 not-lg:hidden">{data.login}</span>
         </button>
-  
-
-    )
-}
-
-
+    );
+};
 
 export default function HeaderProfileButton() {
     const [open, setOpen] = useState(false);
@@ -98,13 +89,12 @@ export default function HeaderProfileButton() {
 
     return (
         <div className="relative">
-
-            <ProfileButton 
-             data={data}
-             imageFailed={imageFailed}
-             onClick={()=>setOpen((value)=>!value)}
-             onImageError={()=>setImageFailed(true)}
-             open={open} 
+            <ProfileButton
+                data={data}
+                imageFailed={imageFailed}
+                onClick={() => setOpen((value) => !value)}
+                onImageError={() => setImageFailed(true)}
+                open={open}
             />
 
             {open && (

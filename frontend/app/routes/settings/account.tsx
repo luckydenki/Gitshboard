@@ -1,11 +1,3 @@
-
-
-
-
-export default function Account(){
-
-    return(
-        <>
-        </>
-    )
+export default function Account() {
+    return <></>;
 }

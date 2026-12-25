@@ -4,10 +4,10 @@ export const RouteURL = {
     trend: "/trend",
     search: "/search",
     community: "/community",
-    settings : {
-        path : "/settings",
-        permissions : "/settings/permissions"
-    }
+    settings: {
+        path: "/settings",
+        permissions: "/settings/permissions",
+    },
 };
 
 //satisfies는 해당 타입으로 캐스팅하겠다는 게 아니라, 해당 타입에 알맞는지 검사만 해준다
@@ -19,10 +19,10 @@ export default [
         route(RouteURL.trend, "routes/trend.tsx"),
         route(RouteURL.search, "routes/search.tsx"),
         route(RouteURL.community, "routes/community.tsx"),
-         route(RouteURL.settings.path, "routes/settings.tsx", [
-             index("./routes/settings/account.tsx"),
-             route(RouteURL.settings.permissions, "routes/settings/permissions.tsx")
-         ]),
+        route(RouteURL.settings.path, "routes/settings.tsx", [
+            index("./routes/settings/account.tsx"),
+            route(RouteURL.settings.permissions, "routes/settings/permissions.tsx"),
+        ]),
         ...(import.meta.env.DEV ? [route("test", "routes/Test.tsx")] : []), //test
 
         route("repo/:legacy", "routes/repo-legacy.tsx"),

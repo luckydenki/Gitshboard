@@ -9,8 +9,6 @@ export function meta({}: Route.MetaArgs) {
 
 /**
  * 홈 화면
- *
- *
  * @returns
  */
 export default function Home() {
