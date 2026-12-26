@@ -1,5 +1,5 @@
 import type { SearchUserCardItem } from "../../app/components/page/search/SearchUserItem";
-import type { RepositorySearchItem } from "../../app/types/search/repository-search";
+import type { RepositorySearchItem } from "../../app/types/response/repository-search";
 
 export const searchUser: SearchUserCardItem = {
     id: "U_octocat",

@@ -1,3 +1,5 @@
+import z from "zod";
+
 /**
  *  Github oauth 공식 규격 파라미터
  */
@@ -22,4 +24,16 @@ export interface StrictGithubOAuthParams extends Omit<GithubOAuthParams, "state"
 /**
  * github oauth scope 타입
  */
-export type GitHubScope = "user" | "repo" | "gist" | "read:org" | "read:user" | "public_repo";
+export type GitHubScope = z.infer<typeof GithubScopeSchema>;
+
+export type GithubScopeArray = z.infer<typeof GithubScopeArraySchema>;
+
+export const GithubScopeSchema = z.enum([
+    "user",
+    "repo",
+    "gist",
+    "read:org",
+    "read:user",
+    "public_repo",
+]);
+export const GithubScopeArraySchema = z.array(GithubScopeSchema);

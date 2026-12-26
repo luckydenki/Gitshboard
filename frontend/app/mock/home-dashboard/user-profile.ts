@@ -1,4 +1,4 @@
-import type { Profile } from "~/types/profile";
+import type { Profile } from "~/types/github/profile";
 
 /** 사용자 대시보드 프로필 화면을 위한 임시 응답 데이터입니다. */
 export const userProfileMock: Profile = {
