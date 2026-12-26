@@ -1,4 +1,4 @@
-import type { UserSearchItem } from "~/types/search/user-search";
+import type { UserSearchItem } from "~/types/response/user-search";
 import SearchItemLayout from "./SearchItemLayout";
 
 type SearchUserItemProps = { item: SearchUserCardItem };

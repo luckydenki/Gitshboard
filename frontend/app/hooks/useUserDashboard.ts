@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { CommonResponse } from "~/types/common-response/common";
-import type { Profile } from "~/types/profile";
+import type { Profile } from "~/types/github/profile";
 
 export type DashboardProfile = Omit<Profile, "contributionsCollection" | "socialAccounts"> & {
     socialAccounts: { nodes?: Profile["socialAccounts"]["nodes"] | null };

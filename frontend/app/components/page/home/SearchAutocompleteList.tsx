@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
 import { VscLoading } from "react-icons/vsc";
-import type { RepositorySearchData, RepositorySearchItem } from "~/types/search/repository-search";
-import type { UserSearchData, UserSearchItem } from "~/types/search/user-search";
+import type {
+    RepositorySearchData,
+    RepositorySearchItem,
+} from "~/types/response/repository-search";
+import type { UserSearchData, UserSearchItem } from "~/types/response/user-search";
 import type { ISearchFilterCategory } from "./SearchBar";
 import { Link, useNavigate } from "react-router";
 

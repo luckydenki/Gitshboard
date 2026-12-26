@@ -1,5 +1,5 @@
 import { FiGitBranch } from "react-icons/fi";
-import type { RepositorySearchItem } from "~/types/search/repository-search";
+import type { RepositorySearchItem } from "~/types/response/repository-search";
 import SearchItemLayout from "./SearchItemLayout";
 
 type SearchRepoItemProps = { item: RepositorySearchItem };
