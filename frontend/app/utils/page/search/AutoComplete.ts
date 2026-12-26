@@ -1,8 +1,8 @@
 import type { SearchResult } from "../../../components/page/home/SearchAutocompleteList";
 import type { ISearchFilterCategory } from "../../../components/page/home/SearchBar";
 import type { CommonResponse } from "~/types/common-response/common";
-import type { UserSearchData } from "~/types/search/user-search";
-import type { RepositorySearchData } from "~/types/search/repository-search";
+import type { UserSearchData } from "~/types/response/user-search";
+import type { RepositorySearchData } from "~/types/response/repository-search";
 
 /**
  * 최종 검색 스트링 q를 생성하는 메서드
