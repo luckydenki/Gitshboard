@@ -2,8 +2,17 @@ import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 
 const ButtonTv = tv({
-    base: "button-light-hover flex items-center justify-center border p-2",
+    base: "button-light-hover border p-2",
     variants: {
+        layout: {
+            normal: "",
+            flexcenter: "flex items-center justify-center",
+        },
+        border: {
+            none: "",
+            "1": "border",
+            "2": "border-2",
+        },
         rounded: {
             lg: "rounded-lg",
             full: "rounded-full",
@@ -14,6 +23,8 @@ const ButtonTv = tv({
         },
     },
     defaultVariants: {
+        layout: "flexcenter",
+        border: "1",
         rounded: "lg",
         color: "black",
     },
@@ -28,13 +39,22 @@ interface ButtonProps extends ButtonTvProps {
     children?: React.ReactNode;
 }
 
-export default function Button({ type, onClick, onSubmit, color, rounded, children }: ButtonProps) {
+export default function Button({
+    type,
+    onClick,
+    onSubmit,
+    color,
+    rounded,
+    border,
+    layout,
+    children,
+}: ButtonProps) {
     return (
         <button
             type={type}
             onClick={onClick}
             onSubmit={onSubmit}
-            className={ButtonTv({ color, rounded })}>
+            className={ButtonTv({ color, rounded, border, layout })}>
             {children}
         </button>
     );

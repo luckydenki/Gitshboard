@@ -3,10 +3,11 @@ import AccountDashboardRepositoryListItem, {
     AccountDashboardRepositoryListSkleton,
 } from "~/components/common/AccountDashboard/AccountDashboardRepositoryList";
 import AccountDashboardRepositoryStatsSection from "~/components/common/AccountDashboard/AccountDashboardRepositoryStatsSection";
+import Button from "~/components/common/UI/input/Button";
 
-import { handleOAuthLogin } from "~/components/common/LoginButton";
 import useGithubScopes from "~/hooks/useGithubScopes";
 import { useUserDashboardRepositories } from "~/hooks/useUserDashboard";
+import { handleOAuthLogin } from "~/utils/common/Oauth";
 
 export default function UserDashboardRepositorySection() {
     const { data: scope, isLoading: scopeLoading } = useGithubScopes();
@@ -33,13 +34,14 @@ export default function UserDashboardRepositorySection() {
                         <span className="mr-2 text-sm text-gray-500">
                             현재 조직 레포 권한이 설정되지 않았습니다.
                         </span>
-                        <button
-                            className="bg-primary hover:bg-primary/70 rounded-xl border p-2 text-white"
+                        <Button
+                            layout="normal"
+                            border="none"
                             onClick={() => {
                                 handleOAuthLogin(["read:org", ...scope!]);
                             }}>
                             권한 설정
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>

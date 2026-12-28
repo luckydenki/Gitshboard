@@ -1,19 +1,29 @@
 import type React from "react";
+import { tv } from "tailwind-variants";
 
 type CheckboxProps = {
     label: string;
     value: string;
     name: string;
-    onClick?: () => void;
+    onClick?: React.MouseEventHandler<HTMLInputElement>;
+    onToggle?: React.ToggleEventHandler<HTMLInputElement>;
     defaultChecked?: boolean;
     children?: React.ReactNode;
 };
+
+const checkboxTV = tv({
+    slots: {
+        label: "px-3 py-4",
+        input: "appearance-none",
+    },
+});
 
 export default function Checkbox({
     label,
     name,
     value,
     onClick,
+    onToggle,
     defaultChecked,
     children,
 }: CheckboxProps) {
@@ -26,6 +36,7 @@ export default function Checkbox({
                 name={name}
                 value={value}
                 onClick={onClick}
+                onToggle={onToggle}
                 defaultChecked={defaultChecked}
             />
             {children}
