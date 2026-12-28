@@ -1,14 +1,17 @@
-import { oauthCategories, oauthReadScopes } from "~/data/authsettings";
 import useAuthsettingsDraft from "~/hooks/useAuthsettingsDraft";
-import AuthsettingsScopeList from "./AuthsettingsScopeList";
+import { AuthSettingsScopeSection } from "./AuthsettingsScopeList";
 import AuthsettingsActionsFooter from "./AuthsettingsActionsFooter";
-import usePermissionMutation from "~/hooks/mutate/usePermissionMutation";
-
-const permissionMutation = async (e: FormData) => {};
+import useGithubScopes from "~/hooks/useGithubScopes";
+import { handleOAuthLogin } from "~/utils/common/Oauth";
+import { GithubReadScopeArraySchema } from "~/types/github-Oauth";
 
 export default function AuthsettingsConsoleSection() {
     const draft = useAuthsettingsDraft();
-    const { mutate, isPending, isError, error } = usePermissionMutation();
+    const { data: scopes, isLoading } = useGithubScopes();
+
+    if (isLoading) {
+        return null;
+    }
 
     return (
         <form
@@ -17,21 +20,20 @@ export default function AuthsettingsConsoleSection() {
             onSubmit={(e) => {
                 e.preventDefault();
                 const formData = new FormData(e.currentTarget);
-                mutate(formData);
+                const data = Object.fromEntries(formData.entries());
+
+                const scopeArr = Object.keys(data).map((key) => {
+                    const value = data[key];
+                    return value;
+                });
+
+                const parseScopeArr = GithubReadScopeArraySchema.parse(scopeArr);
+                //console.log(parseScopeArr);
+                //mutate(formData);
+                handleOAuthLogin(parseScopeArr);
             }}>
             <div className="flex flex-col gap-4">
-                {oauthCategories.map((category) => (
-                    <section
-                        key={category}
-                        className="flex gap-6">
-                        <h3 className="text-lg text-nowrap">{category}</h3>
-                        <AuthsettingsScopeList
-                            scopes={oauthReadScopes.filter((item) => item.category === category)}
-                            selected={draft.selected}
-                            onToggle={draft.OnChangeScopeHandler}
-                        />
-                    </section>
-                ))}
+                <AuthSettingsScopeSection scopes={scopes!} />
             </div>
             <AuthsettingsActionsFooter draft={draft} />
         </form>

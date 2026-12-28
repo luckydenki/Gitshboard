@@ -73,7 +73,6 @@ export const oauthReadScopes = [
     },
 ] as const;
 
-export type OAuthReadScope = (typeof oauthReadScopes)[number]["scope"];
 export const oauthCategories = ["계정", "협업", "개발", "관리"] as const;
 export const oauthScopeSource =
     "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps";

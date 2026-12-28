@@ -15,7 +15,7 @@ export interface GithubOAuthParams {
  * 프로젝트 내에선 GithubScope 타입으로 제한하여 사용하도록 권장합니다.
  */
 export interface StrictGithubOAuthParams extends Omit<GithubOAuthParams, "state"> {
-    scope: GitHubScope[];
+    scope: GithubReadScope[];
 }
 // strict 타입이기 때문에 Record로 undefined가 불가능하게 강제시킴
 // state는 CSRF 공격 방지용으로 사용되지만, 현재 구현에서는 생략시켰음.
@@ -24,16 +24,22 @@ export interface StrictGithubOAuthParams extends Omit<GithubOAuthParams, "state"
 /**
  * github oauth scope 타입
  */
-export type GitHubScope = z.infer<typeof GithubScopeSchema>;
+export type GithubReadScope = z.infer<typeof GithubReadScopeSchema>;
 
-export type GithubScopeArray = z.infer<typeof GithubScopeArraySchema>;
+export type GithubReadScopeArray = z.infer<typeof GithubReadScopeArraySchema>;
 
-export const GithubScopeSchema = z.enum([
-    "user",
-    "repo",
-    "gist",
+export const GithubReadScopeSchema = z.enum([
     "read:org",
     "read:user",
+    "read:project",
+    "read:packages",
+    "read:public_key",
+    "read:repo_hook",
+    "read:gpg_key",
+    "read:audit_log",
+    "read:enterprise",
+    "user:email",
     "public_repo",
 ]);
-export const GithubScopeArraySchema = z.array(GithubScopeSchema);
+
+export const GithubReadScopeArraySchema = z.array(GithubReadScopeSchema);

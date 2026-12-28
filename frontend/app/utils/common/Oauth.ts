@@ -1,17 +1,17 @@
 import z from "zod";
 import {
-    GithubScopeArraySchema,
-    type GithubScopeArray,
+    GithubReadScopeArraySchema,
+    type GithubReadScopeArray,
     type StrictGithubOAuthParams,
 } from "~/types/github-Oauth";
 
-export const handleOAuthLogin = (scope: GithubScopeArray) => {
+export const handleOAuthLogin = (scope: GithubReadScopeArray) => {
     const ID = import.meta.env.VITE_GITHUB_CLIENT_ID;
     const URL = import.meta.env.VITE_GITHUB_CALLBACK_URL;
     const baseURL = "https://github.com/login/oauth/authorize";
 
     try {
-        GithubScopeArraySchema.parse(scope);
+        GithubReadScopeArraySchema.parse(scope);
 
         const githubOAuthParams: StrictGithubOAuthParams = {
             client_id: ID,
